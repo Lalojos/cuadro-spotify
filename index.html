@@ -151,19 +151,16 @@
   }
 
   /* ---------- lyrics panel ---------- */
-  #lyrics-panel{display:none;flex:1 1 auto;min-width:0;width:100%;max-width:660px;height:100%;max-height:79vh;flex-direction:column;background:rgba(8,8,8,.42);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 22px 14px}
+  #lyrics-panel{display:none;flex:1 1 auto;min-width:0;width:100%;max-width:920px;height:100%;max-height:79vh;flex-direction:column;background:rgba(8,8,8,.42);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 22px 14px}
   #view-playing.lyrics-on #lyrics-panel{display:flex}
   #view-playing.lyrics-on #album-art{width:min(36vh,80vw);height:min(36vh,80vw)}
-  /* En modo letra el título sale de la columna: se muestra en la barra de
-     ancho completo de arriba (#lyrics-title-bar) y en la columna solo quedan
-     el artista y el álbum. La columna tiene ancho FIJO (248px): antes era
-     flexible con overflow:hidden y el panel de la letra la aplastaba hasta
-     el ancho de la palabra más larga, dejando el artista y el álbum en una
-     franja vertical de una palabra por línea, y su ancho cambiaba con cada
-     canción moviendo todo el diseño. */
-  #view-playing.lyrics-on #track-name{display:none}
-  #view-playing.lyrics-on .track-info{flex:0 0 248px;width:248px;max-width:248px;overflow:hidden}
-  #view-playing.lyrics-on #track-artist,#view-playing.lyrics-on #track-album{overflow-wrap:normal;word-break:normal;hyphens:none}
+  /* En modo letra la columna de metadatos (.track-info) desaparece por
+     completo: título y artista van en la barra de arriba en una sola línea
+     compacta, con el álbum debajo del artista, y así el panel de la letra
+     ocupa todo el ancho que queda a la derecha de la portada, sin que nada
+     lo apriete. En modo portada la columna vuelve a aparecer junto a la
+     portada con el título en grande, como siempre. */
+  #view-playing.lyrics-on .track-info{display:none}
 
   /* ---------- barra de título a ancho completo (solo modo letra) ---------- */
   /* En modo letra la barra de botones deja de flotar sobre la pantalla: ocupa
@@ -171,10 +168,12 @@
      debajo de ella. Así ningún botón tapa las primeras líneas de la letra. */
   #view-playing.lyrics-on .topbar{position:relative;flex:0 0 auto}
   /* La barra ocupa todo el ancho (width:100% explícito, sin depender del
-     estiramiento del flex) y tiene ALTO FIJO: en ella caben dos líneas a
-     tamaño máximo, así el panel de abajo nunca se mueve cuando cambia la
-     canción, tenga el título una línea o dos. El tamaño de la letra lo
-     calcula titleBarSize() en JS según la cantidad de palabras. */
+     estiramiento del flex) y tiene ALTO FIJO: cabe una línea de título a
+     tamaño máximo más la línea del álbum debajo, así el panel de abajo
+     nunca se mueve cuando cambia la canción. El título va siempre en UNA
+     sola línea («Título — Artista»): el tamaño de la letra lo calcula
+     titleBarSize() en JS según la cantidad de palabras y shrinkUntilFits()
+     lo reduce más si hace falta para que quepa sin partir palabras. */
   #lyrics-title-bar{display:none}
   /* position:relative + z-index son OBLIGATORIOS aquí: #bg-blur y #bg-shade
      son capas absolutas que cubren todo el cuadro (el desenfoque de la
@@ -185,11 +184,16 @@
      texto quedaba tapado detrás del fondo borroso y no se veía en ninguna
      canción con portada. Con relative+z-index pinta sobre el fondo, como
      el resto del contenido. */
-  #view-playing.lyrics-on #lyrics-title-bar{display:block;position:relative;z-index:2;width:100%;align-self:stretch;flex:0 0 auto;height:100px;padding:6px 5vw 0;font-size:40px;font-weight:750;line-height:1.12;letter-spacing:-.015em;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none;text-shadow:0 1px 10px rgba(0,0,0,.65)}
+  #view-playing.lyrics-on #lyrics-title-bar{display:block;position:relative;z-index:2;width:100%;align-self:stretch;flex:0 0 auto;height:88px;padding:6px 5vw 0;font-size:40px;font-weight:750;line-height:1.12;letter-spacing:-.015em;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none;text-shadow:0 1px 10px rgba(0,0,0,.65)}
   #lyrics-title-artist{color:rgba(255,255,255,.62);font-weight:600}
+  /* El nombre del álbum va debajo de la línea del artista, más chico y
+     atenuado, en su propia línea dentro de la misma barra. */
+  #lyrics-title-album{display:block;font-size:15px;font-weight:550;line-height:1.3;color:rgba(255,255,255,.55);margin-top:3px;white-space:nowrap;overflow:hidden;letter-spacing:0}
   /* El texto va en un span de alto automático: fitTrackTitle() lo mide a él
-     (la barra tiene alto fijo y su scrollHeight nunca bajaría de ese alto). */
-  #ltb-inner{display:block}
+     (la barra tiene alto fijo y su scrollHeight nunca bajaría de ese alto).
+     nowrap es lo que garantiza la línea única: el texto no salta de línea,
+     su scrollWidth delata si no cabe y la letra se reduce hasta que quepa. */
+  #ltb-inner{display:block;white-space:nowrap}
   #view-playing.lyrics-on .playing-inner{padding-top:0.5vh}
   #lyrics-status{font-size:16.5px;color:var(--muted);line-height:1.55;padding:12px 2px}
   #lyrics-scroll{position:relative;overflow-y:auto;flex:1;min-height:0;padding:12px 2px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
@@ -314,7 +318,7 @@
       </button>
     </div>
   </div>
-  <div id="lyrics-title-bar" aria-label="Canción actual"><span id="ltb-inner"><span id="lyrics-title-name"></span><span id="ltb-sep"> — </span><span id="lyrics-title-artist"></span></span></div>
+  <div id="lyrics-title-bar" aria-label="Canción actual"><span id="ltb-inner"><span id="lyrics-title-name"></span><span id="ltb-sep"> — </span><span id="lyrics-title-artist"></span></span><span id="lyrics-title-album"></span></div>
   <div class="playing-inner">
     <div class="cover-col">
       <img id="album-art" alt="Portada del álbum que está sonando" />
@@ -683,13 +687,13 @@
   /* El tamaño de la letra de la barra de título se decide por la cantidad de
      palabras del texto que muestra («Título — Artista»): pocas palabras,
      letra grande; muchas palabras, letra más chica, para que siempre quepa
-     en una o dos líneas limpias. Como la barra tiene alto fijo y la columna
-     de metadatos ancho fijo, al cambiar de canción no se mueve nada del
-     diseño. shrinkUntilFits() queda como red de seguridad: vigila la barra
-     (máx. 2 líneas) y el artista/álbum de la columna, porque una sola palabra
-     larga (p. ej. «Departamento») no puede saltar de línea y, si es más ancha
-     que su espacio, se reduce la letra hasta leerla completa. Nunca se parte
-     una palabra ni se usan puntos suspensivos. */
+     en UNA sola línea compacta. Como la barra tiene alto fijo, al cambiar
+     de canción no se mueve nada del diseño. shrinkUntilFits() queda como
+     red de seguridad: la línea lleva nowrap, así que si el texto es más
+     ancho que la barra (una palabra larga como «Departamento» o un título
+     larguísimo) reduce la letra hasta leerlo completo. Nunca se parte una
+     palabra ni se usan puntos suspensivos. En modo letra la columna de
+     metadatos está oculta, así que solo se ajusta la barra. */
   function titleBarSize(name, artist){
     var text = (String(name || "") + " " + String(artist || "")).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     var parts = text ? text.split(" ") : [];
@@ -735,9 +739,7 @@
     if (!views.playing.classList.contains("lyrics-on")) return;
     var barText = $("ltb-inner");
     barText.style.fontSize = titleBarSize($("lyrics-title-name").textContent, $("lyrics-title-artist").textContent) + "px";
-    shrinkUntilFits(barText, 14, 2);
-    shrinkUntilFits($("track-artist"), 12, 0);
-    shrinkUntilFits($("track-album"), 11, 0);
+    shrinkUntilFits(barText, 14, 1);
   }
   window.addEventListener("resize", fitTrackTitle);
 
@@ -985,6 +987,7 @@
       $("track-name").textContent = item.name;
       $("lyrics-title-name").textContent = item.name;
       $("lyrics-title-artist").textContent = artists;
+      $("lyrics-title-album").textContent = item.album ? item.album.name : "";
       $("ltb-sep").style.display = artists ? "" : "none";
       fitTrackTitle();
       $("track-artist").textContent = artists;
