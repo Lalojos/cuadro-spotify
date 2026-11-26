@@ -151,16 +151,18 @@
   }
 
   /* ---------- lyrics panel ---------- */
-  #lyrics-panel{display:none;flex:1 1 auto;min-width:0;width:100%;max-width:660px;height:100%;max-height:74vh;flex-direction:column;background:rgba(8,8,8,.42);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 22px 14px}
+  #lyrics-panel{display:none;flex:1 1 auto;min-width:0;width:100%;max-width:660px;height:100%;max-height:79vh;flex-direction:column;background:rgba(8,8,8,.42);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 22px 14px}
   #view-playing.lyrics-on #lyrics-panel{display:flex}
   #view-playing.lyrics-on #album-art{width:min(36vh,80vw);height:min(36vh,80vw)}
-  #view-playing.lyrics-on .track-info{max-width:330px;flex:0 1 auto;overflow:hidden}
-  /* En modo letra el título sale de la columna angosta: se muestra en la barra
-     de ancho completo de arriba (#lyrics-title-bar) y en la columna solo quedan
-     la portada, el artista y el álbum. fitTrackTitle() en JS reduce la letra de
-     la barra, del artista y del álbum hasta que todo se lea completo: nunca se
-     parte una palabra ni se recorta con puntos suspensivos. */
+  /* En modo letra el título sale de la columna: se muestra en la barra de
+     ancho completo de arriba (#lyrics-title-bar) y en la columna solo quedan
+     el artista y el álbum. La columna tiene ancho FIJO (248px): antes era
+     flexible con overflow:hidden y el panel de la letra la aplastaba hasta
+     el ancho de la palabra más larga, dejando el artista y el álbum en una
+     franja vertical de una palabra por línea, y su ancho cambiaba con cada
+     canción moviendo todo el diseño. */
   #view-playing.lyrics-on #track-name{display:none}
+  #view-playing.lyrics-on .track-info{flex:0 0 248px;width:248px;max-width:248px;overflow:hidden}
   #view-playing.lyrics-on #track-artist,#view-playing.lyrics-on #track-album{overflow-wrap:normal;word-break:normal;hyphens:none}
 
   /* ---------- barra de título a ancho completo (solo modo letra) ---------- */
@@ -168,10 +170,18 @@
      su propia fila en el flujo, con su espacio, y el panel de la letra empieza
      debajo de ella. Así ningún botón tapa las primeras líneas de la letra. */
   #view-playing.lyrics-on .topbar{position:relative;flex:0 0 auto}
+  /* La barra ocupa todo el ancho (width:100% explícito, sin depender del
+     estiramiento del flex) y tiene ALTO FIJO: en ella caben dos líneas a
+     tamaño máximo, así el panel de abajo nunca se mueve cuando cambia la
+     canción, tenga el título una línea o dos. El tamaño de la letra lo
+     calcula titleBarSize() en JS según la cantidad de palabras. */
   #lyrics-title-bar{display:none}
-  #view-playing.lyrics-on #lyrics-title-bar{display:block;padding:2px 5vw 0;font-size:clamp(24px,3.4vw,40px);font-weight:750;line-height:1.15;letter-spacing:-.015em;overflow-wrap:normal;word-break:normal;hyphens:none}
+  #view-playing.lyrics-on #lyrics-title-bar{display:block;width:100%;align-self:stretch;flex:0 0 auto;height:100px;padding:6px 5vw 0;font-size:40px;font-weight:750;line-height:1.12;letter-spacing:-.015em;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none}
   #lyrics-title-artist{color:rgba(255,255,255,.62);font-weight:600}
-  #view-playing.lyrics-on .playing-inner{padding-top:1.5vh}
+  /* El texto va en un span de alto automático: fitTrackTitle() lo mide a él
+     (la barra tiene alto fijo y su scrollHeight nunca bajaría de ese alto). */
+  #ltb-inner{display:block}
+  #view-playing.lyrics-on .playing-inner{padding-top:0.5vh}
   #lyrics-status{font-size:16.5px;color:var(--muted);line-height:1.55;padding:12px 2px}
   #lyrics-scroll{position:relative;overflow-y:auto;flex:1;min-height:0;padding:12px 2px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
   .lyric-line{font-size:clamp(18px,2.1vw,25px);line-height:1.4;font-weight:550;color:rgba(255,255,255,.34);padding:7px 2px;transition:color .3s ease;overflow-wrap:break-word}
@@ -185,7 +195,7 @@
     #view-playing.lyrics-on #lyrics-title-bar{text-align:center;padding-left:6vw;padding-right:6vw}
     #view-playing.lyrics-on .playing-inner{gap:16px}
     #view-playing.lyrics-on #album-art{width:min(38vw,24vh);height:min(38vw,24vh)}
-    #view-playing.lyrics-on .track-info{max-width:92vw}
+    #view-playing.lyrics-on .track-info{max-width:92vw;flex:0 1 auto;width:auto}
     #lyrics-panel{max-height:none;height:auto;min-height:0;max-width:94vw;padding:14px 18px 12px}
     .lyric-line{text-align:center}
     #lyrics-plain{text-align:center}
@@ -295,7 +305,7 @@
       </button>
     </div>
   </div>
-  <div id="lyrics-title-bar" aria-label="Canción actual"><span id="lyrics-title-name"></span><span id="ltb-sep"> — </span><span id="lyrics-title-artist"></span></div>
+  <div id="lyrics-title-bar" aria-label="Canción actual"><span id="ltb-inner"><span id="lyrics-title-name"></span><span id="ltb-sep"> — </span><span id="lyrics-title-artist"></span></span></div>
   <div class="playing-inner">
     <div class="cover-col">
       <img id="album-art" alt="Portada del álbum que está sonando" />
@@ -661,13 +671,34 @@
     });
   }
 
-  /* En modo letra el título va en una barra de ancho completo arriba
-     («Título — Artista»), fuera de la columna angosta, así que cabe sin
-     achicarse de más ni recortarse. Aun así, fitTrackTitle() vigila la barra
-     (máx. 2 líneas limpias) y también el artista y el álbum de la columna:
-     una sola palabra larga (p. ej. «Departamento») no puede saltar de línea,
-     así que si es más ancha que su espacio se reduce la letra hasta que se
-     lea completa. Nunca se parte una palabra ni se usan puntos suspensivos. */
+  /* El tamaño de la letra de la barra de título se decide por la cantidad de
+     palabras del texto que muestra («Título — Artista»): pocas palabras,
+     letra grande; muchas palabras, letra más chica, para que siempre quepa
+     en una o dos líneas limpias. Como la barra tiene alto fijo y la columna
+     de metadatos ancho fijo, al cambiar de canción no se mueve nada del
+     diseño. shrinkUntilFits() queda como red de seguridad: vigila la barra
+     (máx. 2 líneas) y el artista/álbum de la columna, porque una sola palabra
+     larga (p. ej. «Departamento») no puede saltar de línea y, si es más ancha
+     que su espacio, se reduce la letra hasta leerla completa. Nunca se parte
+     una palabra ni se usan puntos suspensivos. */
+  function titleBarSize(name, artist){
+    var text = (String(name || "") + " " + String(artist || "")).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    var parts = text ? text.split(" ") : [];
+    var words = Math.max(1, parts.length);
+    var longest = 0;
+    for (var i = 0; i < parts.length; i++) if (parts[i].length > longest) longest = parts[i].length;
+    var size;
+    if (words <= 3) size = 40;
+    else if (words <= 5) size = 35;
+    else if (words <= 8) size = 31;
+    else if (words <= 12) size = 27;
+    else if (words <= 17) size = 23;
+    else size = 20;
+    if (longest >= 16 && size > 26) size = 26;
+    if (longest >= 20 && size > 22) size = 22;
+    var factor = Math.min(1, Math.max(0.55, window.innerWidth / 1280));
+    return Math.round(size * factor);
+  }
   function shrinkUntilFits(el, min, maxLines){
     if (!el) return;
     var size = parseFloat(window.getComputedStyle(el).fontSize) || 16;
@@ -687,13 +718,15 @@
     }
   }
   function fitTrackTitle(){
-    var ids = ["track-name", "lyrics-title-bar", "track-artist", "track-album"];
+    var ids = ["track-name", "lyrics-title-bar", "ltb-inner", "track-artist", "track-album"];
     for (var i = 0; i < ids.length; i++){
       var el = $(ids[i]);
       if (el) el.style.fontSize = "";
     }
     if (!views.playing.classList.contains("lyrics-on")) return;
-    shrinkUntilFits($("lyrics-title-bar"), 16, 2);
+    var barText = $("ltb-inner");
+    barText.style.fontSize = titleBarSize($("lyrics-title-name").textContent, $("lyrics-title-artist").textContent) + "px";
+    shrinkUntilFits(barText, 14, 2);
     shrinkUntilFits($("track-artist"), 12, 0);
     shrinkUntilFits($("track-album"), 11, 0);
   }
