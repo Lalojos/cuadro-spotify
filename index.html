@@ -155,6 +155,9 @@
   #view-playing.lyrics-on #lyrics-panel{display:flex}
   #view-playing.lyrics-on #album-art{width:min(36vh,80vw);height:min(36vh,80vw)}
   #view-playing.lyrics-on .track-info{max-width:330px;flex:0 1 auto}
+  /* En modo letra la columna es angosta: título más chico y nunca partir palabras.
+     El ajuste fino (máx. 2 líneas) lo hace fitTrackTitle() en JS. */
+  #view-playing.lyrics-on #track-name{font-size:clamp(22px,2.9vw,34px);overflow-wrap:normal;word-break:normal;hyphens:none}
   #lyrics-status{font-size:16.5px;color:var(--muted);line-height:1.55;padding:12px 2px}
   #lyrics-scroll{position:relative;overflow-y:auto;flex:1;min-height:0;padding:12px 2px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
   .lyric-line{font-size:clamp(18px,2.1vw,25px);line-height:1.4;font-weight:550;color:rgba(255,255,255,.34);padding:7px 2px;transition:color .3s ease;overflow-wrap:break-word}
@@ -213,7 +216,6 @@
         <p>En tu app, en <strong>Redirect URIs</strong>, pega esta dirección tal cual — es la dirección de esta misma página, calculada automáticamente — y guarda:</p>
         <div class="uri-box">
           <code id="redirect-uri">…</code>
-          <button class="btn-copy" id="btn-copy-uri" type="button">Copiar</button>
         </div>
       </div>
     </div>
@@ -643,6 +645,26 @@
     });
   }
 
+  /* En modo letra, el título va en una columna angosta: si no cabe en dos
+     líneas limpias, se reduce la letra hasta que quepa. Nunca se parte una
+     palabra ni se corta con puntos suspensivos. */
+  function fitTrackTitle(){
+    var el = $("track-name");
+    if (!el) return;
+    el.style.fontSize = "";
+    if (!views.playing.classList.contains("lyrics-on")) return;
+    var size = parseFloat(window.getComputedStyle(el).fontSize) || 30;
+    var min = 16, guard = 0;
+    while (guard++ < 24){
+      var lh = parseFloat(window.getComputedStyle(el).lineHeight);
+      if (isNaN(lh)) lh = size * 1.12;
+      if (el.scrollHeight <= lh * 2 + 2 || size <= min) break;
+      size -= 2;
+      el.style.fontSize = size + "px";
+    }
+  }
+  window.addEventListener("resize", fitTrackTitle);
+
   function applyLyrics(){
     var coverBtn = $("btn-mode-cover");
     var lyricsBtn = $("btn-mode-lyrics");
@@ -654,6 +676,7 @@
     // Sin letra (o no se pudo cargar) para esta canción: el cuadro vuelve solo a la portada.
     var showPanel = lyricsPref && !!entry && entry.status !== "none" && entry.status !== "error";
     views.playing.classList.toggle("lyrics-on", showPanel);
+    fitTrackTitle();
     if (!showPanel) return;
 
     var status = $("lyrics-status");
@@ -884,6 +907,7 @@
         $("bg-blur").style.backgroundImage = "url('" + art + "')";
       }
       $("track-name").textContent = item.name;
+      fitTrackTitle();
       $("track-artist").textContent = artists;
       $("track-album").textContent = item.album ? item.album.name : "";
       lyricsMeta = {
@@ -985,23 +1009,6 @@
 
   $("redirect-uri").textContent = redirectUri();
   $("sheet-uri").textContent = redirectUri();
-
-  $("btn-copy-uri").addEventListener("click", function(){
-    var uri = redirectUri();
-    function done(){ toast("Dirección copiada"); }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(uri).then(done).catch(function(){ fallback(); });
-    } else fallback();
-    function fallback(){
-      var ta = document.createElement("textarea");
-      ta.value = uri;
-      ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); done(); } catch(e){ toast("Copia la dirección manualmente"); }
-      document.body.removeChild(ta);
-    }
-  });
 
   $("btn-save-client").addEventListener("click", function(){
     var err = saveClientId($("client-id-input").value);
