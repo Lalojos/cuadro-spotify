@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Cuadro Spotify en vivo</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#070707;
+    --panel:#141414;
+    --panel2:#1c1c1c;
+    --line:#2a2a2a;
+    --text:#f5f5f2;
+    --muted:#a8a8a3;
+    --faint:#6f6f6a;
+    --green:#1db954;
+    --green-dark:#148a3c;
+    --red:#e5534b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,[role="button"],input:not([type="checkbox"]){min-height:44px}
+  button{font:inherit;cursor:pointer}
+
+  /* ---------- generic views ---------- */
+  .view{position:fixed;inset:0;display:none}
+  .view.active{display:flex}
+
+  /* ---------- setup / auth ---------- */
+  .scroll-view{overflow-y:auto;align-items:flex-start;justify-content:center;padding:28px 18px 48px}
+  .card{width:100%;max-width:560px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 26px 30px}
+  .card h1{font-size:26px;line-height:1.2;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+  .card .lead{color:var(--muted);font-size:15.5px;line-height:1.55;margin:0 0 22px}
+  .step{display:flex;gap:14px;margin:0 0 18px}
+  .step-num{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--green);margin-top:2px}
+  .step-body{flex:1;min-width:0}
+  .step-body h2{font-size:16px;margin:2px 0 5px;font-weight:650}
+  .step-body p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .step-body a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+  .uri-box{display:flex;gap:8px;margin-top:10px}
+  .uri-box code{flex:1;min-width:0;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13px;font-family:ui-monospace,Consolas,monospace;word-break:break-all;line-height:1.45;color:#e8e8e3}
+  .btn-copy{flex:0 0 auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0 16px;font-size:14px;font-weight:600}
+  .btn-copy:active{background:#262626}
+  label.field{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:4px 0 8px;letter-spacing:.02em}
+  input[type="text"]{width:100%;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-size:15px;font-family:ui-monospace,Consolas,monospace;outline:none}
+  input[type="text"]:focus{border-color:var(--green)}
+  .btn-primary{width:100%;margin-top:16px;background:var(--green);color:#04150a;border:none;border-radius:999px;padding:14px 20px;font-size:16px;font-weight:700;min-height:52px}
+  .btn-primary:active{background:var(--green-dark)}
+  .btn-ghost{width:100%;margin-top:10px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:600}
+  .note{font-size:13px;color:var(--faint);line-height:1.55;margin:16px 0 0}
+  .error-msg{display:none;background:#2a1210;border:1px solid #5a2320;color:#f2b8b3;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin:0 0 16px}
+  .error-msg.show{display:block}
+  .status-line{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14.5px;margin:0 0 20px;line-height:1.5}
+  .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+  .dot.off{background:var(--faint)}
+
+  /* ---------- playing ---------- */
+  #view-playing{flex-direction:column;background:#000}
+  #bg-blur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(60px) brightness(.45) saturate(1.2);transform:scale(1.15);transition:background-image .6s}
+  #bg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.55))}
+  .playing-inner{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:5vw;padding:4vh 5vw;min-height:0}
+  #album-art{width:min(58vh,88vw);height:min(58vh,88vw);max-width:560px;max-height:560px;object-fit:cover;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.65);background:#181818;flex:0 0 auto}
+  .track-info{min-width:0;max-width:520px}
+  #track-name{font-size:clamp(26px,4.2vw,46px);font-weight:750;line-height:1.12;margin:0 0 10px;letter-spacing:-.015em;overflow-wrap:break-word}
+  #track-artist{font-size:clamp(17px,2.4vw,26px);color:#d8d8d2;margin:0 0 6px;font-weight:550;overflow-wrap:break-word}
+  #track-album{font-size:clamp(14px,1.7vw,18px);color:var(--muted);margin:0}
+  .paused-badge{display:none;margin-top:18px;font-size:13px;font-weight:700;letter-spacing:.14em;color:#111;background:#e8e8e3;border-radius:999px;padding:7px 14px;width:max-content}
+  .paused-badge.show{display:block}
+  @media (orientation:portrait){
+    .playing-inner{flex-direction:column;gap:26px;text-align:center;padding:5vh 6vw}
+    #album-art{width:min(74vw,52vh);height:min(74vw,52vh)}
+    .track-info{max-width:92vw}
+    .paused-badge{margin-left:auto;margin-right:auto}
+  }
+  .progress-wrap{position:relative;padding:0 5vw calc(3.2vh + env(safe-area-inset-bottom))}
+  .progress-track{height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+  #progress-fill{height:100%;width:0%;background:#fff;border-radius:99px;transition:width .9s linear}
+  .progress-times{display:flex;justify-content:space-between;font-size:12.5px;color:rgba(255,255,255,.65);margin-top:8px;font-variant-numeric:tabular-nums}
+
+  /* ---------- clock (idle) ---------- */
+  #view-clock{flex-direction:column;align-items:center;justify-content:center;background:#000;text-align:center;padding:24px}
+  #big-clock{font-size:clamp(84px,19vw,220px);font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  #big-date{margin-top:14px;font-size:clamp(17px,3.4vw,26px);color:var(--muted);font-weight:450;text-transform:capitalize}
+  #idle-note{margin-top:34px;font-size:14px;color:var(--faint);display:flex;align-items:center;gap:9px}
+  #idle-note .dot{width:8px;height:8px;flex-basis:8px}
+
+  /* ---------- top bar on display views ---------- */
+  .topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(14px + env(safe-area-inset-top)) 18px 0;z-index:5;pointer-events:none}
+  .topbar .mini-clock{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .topbar .mini-date{font-size:12.5px;color:rgba(255,255,255,.6);text-transform:capitalize;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .icon-btn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,20,.55);color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;padding:0}
+  .icon-btn svg{width:21px;height:21px;fill:currentColor}
+  .icon-btn:active{background:rgba(50,50,50,.7)}
+
+  /* ---------- settings sheet ---------- */
+  #sheet{position:fixed;inset:0;display:none;z-index:20}
+  #sheet.open{display:block}
+  #sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.65)}
+  #sheet-panel{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
+  #sheet-panel h2{margin:0 0 6px;font-size:19px}
+  #sheet-panel p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px}
+  #sheet-panel code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-all;color:#e8e8e3}
+  .btn-danger{width:100%;margin-top:10px;background:transparent;color:var(--red);border:1px solid #4a2320;border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:600}
+
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#222;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:11px 20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:40;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ======== SETUP: falta el Client ID ======== -->
+<section class="view scroll-view" id="view-setup">
+  <div class="card">
+    <h1>Conecta tu Spotify</h1>
+    <p class="lead">Este cuadro funciona sin servidor: la página habla directo con Spotify usando el flujo seguro PKCE. Solo falta una cosa, que haces una sola vez: crear una app gratuita en Spotify y pegar aquí su Client ID.</p>
+    <div class="error-msg" id="setup-error"></div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h2>Crea tu app en Spotify</h2>
+        <p>Entra a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, inicia sesión con tu cuenta de Spotify y toca <strong>Create app</strong>. Ponle el nombre que quieras (por ejemplo «Cuadro») y acepta los términos.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h2>Registra esta dirección exacta</h2>
+        <p>En tu app, en <strong>Redirect URIs</strong>, pega esta dirección tal cual — es la dirección de esta misma página, calculada automáticamente — y guarda:</p>
+        <div class="uri-box">
+          <code id="redirect-uri">…</code>
+          <button class="btn-copy" id="btn-copy-uri" type="button">Copiar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h2>Pega tu Client ID</h2>
+        <p>En el panel de tu app copia el <strong>Client ID</strong> (no necesitas el Client Secret para nada) y pégalo aquí:</p>
+      </div>
+    </div>
+
+    <label class="field" for="client-id-input">CLIENT ID DE TU APP DE SPOTIFY</label>
+    <input type="text" id="client-id-input" placeholder="Ej. 0123456789abcdef0123456789abcdef" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <button class="btn-primary" id="btn-save-client" type="button">Guardar y continuar</button>
+    <p class="note">El Client ID se guarda solo en el navegador de esta tablet. No es tu contraseña y no da acceso a tu cuenta por sí solo: el acceso se autoriza en el siguiente paso, en la página oficial de Spotify.</p>
+  </div>
+</section>
+
+<!-- ======== AUTH: hay Client ID, falta iniciar sesión ======== -->
+<section class="view scroll-view" id="view-auth">
+  <div class="card">
+    <h1>Un paso más</h1>
+    <p class="lead">Ya tienes tu app registrada. Ahora autoriza este cuadro en Spotify: te lleva a la página oficial de Spotify, inicias sesión ahí y vuelves solo.</p>
+    <div class="error-msg" id="auth-error"></div>
+    <p class="status-line"><span class="dot"></span><span>Client ID guardado en esta tablet. Puedes cambiarlo cuando quieras desde el engrane, una vez conectado.</span></p>
+    <button class="btn-primary" id="btn-login" type="button">Conectar con Spotify</button>
+    <button class="btn-ghost" id="btn-change-client" type="button">Usar otro Client ID</button>
+    <p class="note">Permisos que pide: solo leer qué está sonando (<em>user-read-currently-playing</em> y <em>user-read-playback-state</em>). No puede cambiar tu música, ni ver tu contraseña.</p>
+  </div>
+</section>
+
+<!-- ======== PLAYING ======== -->
+<section class="view" id="view-playing">
+  <div id="bg-blur"></div>
+  <div id="bg-shade"></div>
+  <div class="topbar">
+    <div>
+      <div class="mini-clock" data-clock>00:00</div>
+      <div class="mini-date" data-date></div>
+    </div>
+    <button class="icon-btn" data-settings type="button" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.19.08.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+    </button>
+  </div>
+  <div class="playing-inner">
+    <img id="album-art" alt="Portada del álbum que está sonando" />
+    <div class="track-info">
+      <h2 id="track-name">—</h2>
+      <p id="track-artist">—</p>
+      <p id="track-album"></p>
+      <div class="paused-badge" id="paused-badge">EN PAUSA</div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div id="progress-fill"></div></div>
+    <div class="progress-times"><span id="time-elapsed">0:00</span><span id="time-total">0:00</span></div>
+  </div>
+</section>
+
+<!-- ======== CLOCK / IDLE ======== -->
+<section class="view" id="view-clock">
+  <div class="topbar">
+    <div></div>
+    <button class="icon-btn" data-settings type="button" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.19.08.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+    </button>
+  </div>
+  <div id="big-clock" data-clock>00:00</div>
+  <div id="big-date" data-date></div>
+  <p id="idle-note"><span class="dot"></span><span id="idle-text">Nada sonando ahora. Pon música en Spotify y aparece aquí sola.</span></p>
+</section>
+
+<!-- ======== SETTINGS SHEET ======== -->
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div id="sheet-backdrop"></div>
+  <div id="sheet-panel">
+    <h2>Ajustes del cuadro</h2>
+    <p>Dirección registrada en tu app de Spotify (Redirect URI):<br /><code id="sheet-uri"></code></p>
+    <label class="field" for="sheet-client-id">CLIENT ID</label>
+    <input type="text" id="sheet-client-id" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <button class="btn-primary" id="btn-sheet-save" type="button">Guardar Client ID</button>
+    <button class="btn-ghost" id="btn-fullscreen" type="button">Pantalla completa</button>
+    <button class="btn-danger" id="btn-disconnect" type="button">Desconectar Spotify de esta tablet</button>
+    <button class="btn-ghost" id="btn-sheet-close" type="button">Cerrar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LS = {
+    clientId: "cuadro_spotify_client_id",
+    access: "cuadro_spotify_access_token",
+    refresh: "cuadro_spotify_refresh_token",
+    expires: "cuadro_spotify_expires_at",
+    verifier: "cuadro_spotify_pkce_verifier"
+  };
+  var SCOPES = "user-read-currently-playing user-read-playback-state";
+  var POLL_MS = 5000;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var views = { setup: $("view-setup"), auth: $("view-auth"), playing: $("view-playing"), clock: $("view-clock") };
+
+  function redirectUri(){
+    return window.location.origin + window.location.pathname;
+  }
+
+  function show(name){
+    for (var k in views) views[k].classList.toggle("active", k === name);
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+
+  function showError(id, msg){
+    var el = $(id);
+    if (!msg){ el.classList.remove("show"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+
+  /* ---------------- clock ---------------- */
+  function tickClock(){
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    var time = hh + ":" + mm;
+    var date = now.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+    var clocks = document.querySelectorAll("[data-clock]");
+    for (var i = 0; i < clocks.length; i++) clocks[i].textContent = time;
+    var dates = document.querySelectorAll("[data-date]");
+    for (var j = 0; j < dates.length; j++) dates[j].textContent = date;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ---------------- PKCE helpers ---------------- */
+  function base64UrlEncode(bytes){
+    var str = "";
+    for (var i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function randomVerifier(){
+    var arr = new Uint8Array(48);
+    window.crypto.getRandomValues(arr);
+    return base64UrlEncode(arr);
+  }
+  function sha256(text){
+    var enc = new TextEncoder().encode(text);
+    return window.crypto.subtle.digest("SHA-256", enc).then(function(buf){
+      return base64UrlEncode(new Uint8Array(buf));
+    });
+  }
+
+  /* ---------------- token storage ---------------- */
+  function getClientId(){ return (localStorage.getItem(LS.clientId) || "").trim(); }
+  function saveTokens(data){
+    if (data.access_token) localStorage.setItem(LS.access, data.access_token);
+    if (data.refresh_token) localStorage.setItem(LS.refresh, data.refresh_token);
+    var secs = data.expires_in ? parseInt(data.expires_in, 10) : 3600;
+    localStorage.setItem(LS.expires, String(Date.now() + secs * 1000));
+  }
+  function clearTokens(){
+    localStorage.removeItem(LS.access);
+    localStorage.removeItem(LS.refresh);
+    localStorage.removeItem(LS.expires);
+  }
+  function tokenValid(){
+    var exp = parseInt(localStorage.getItem(LS.expires) || "0", 10);
+    return !!localStorage.getItem(LS.access) && exp - Date.now() > 60000;
+  }
+
+  function tokenRequest(params){
+    var body = new URLSearchParams(params);
+    return fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    }).then(function(res){
+      return res.json().then(function(json){ return { ok: res.ok, json: json }; });
+    });
+  }
+
+  function refreshAccessToken(){
+    var rt = localStorage.getItem(LS.refresh);
+    if (!rt) return Promise.reject(new Error("no-refresh"));
+    return tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: rt,
+      client_id: getClientId()
+    }).then(function(r){
+      if (!r.ok) throw new Error("refresh-failed");
+      saveTokens(r.json);
+      return r.json.access_token;
+    });
+  }
+
+  function getAccessToken(){
+    if (tokenValid()) return Promise.resolve(localStorage.getItem(LS.access));
+    return refreshAccessToken();
+  }
+
+  /* ---------------- auth flow ---------------- */
+  function startLogin(){
+    showError("auth-error", null);
+    if (!window.crypto || !window.crypto.subtle){
+      showError("auth-error", "Este navegador no soporta el inicio de sesión seguro (Web Crypto). Prueba con Chrome actualizado en la tablet.");
+      return;
+    }
+    var verifier = randomVerifier();
+    localStorage.setItem(LS.verifier, verifier);
+    sha256(verifier).then(function(challenge){
+      var params = new URLSearchParams({
+        client_id: getClientId(),
+        response_type: "code",
+        redirect_uri: redirectUri(),
+        scope: SCOPES,
+        code_challenge_method: "S256",
+        code_challenge: challenge
+      });
+      window.location.href = "https://accounts.spotify.com/authorize?" + params.toString();
+    }).catch(function(){
+      showError("auth-error", "No se pudo preparar el inicio de sesión. Recarga la página e inténtalo de nuevo.");
+    });
+  }
+
+  function exchangeCode(code){
+    var verifier = localStorage.getItem(LS.verifier);
+    if (!verifier){
+      show("auth");
+      showError("auth-error", "Se perdió el paso de seguridad del inicio de sesión. Toca «Conectar con Spotify» otra vez.");
+      return Promise.resolve(false);
+    }
+    return tokenRequest({
+      grant_type: "authorization_code",
+      code: code,
+      redirect_uri: redirectUri(),
+      client_id: getClientId(),
+      code_verifier: verifier
+    }).then(function(r){
+      localStorage.removeItem(LS.verifier);
+      if (!r.ok){
+        show("auth");
+        var desc = (r.json && (r.json.error_description || r.json.error)) || "error desconocido";
+        showError("auth-error", "Spotify rechazó el inicio de sesión (" + desc + "). Revisa que la Redirect URI de tu app sea exactamente la de esta página e inténtalo de nuevo.");
+        return false;
+      }
+      saveTokens(r.json);
+      return true;
+    }).catch(function(){
+      show("auth");
+      showError("auth-error", "Sin conexión con Spotify al terminar el inicio de sesión. Revisa el Wi-Fi e inténtalo de nuevo.");
+      return false;
+    });
+  }
+
+  /* ---------------- now playing ---------------- */
+  var pollTimer = null;
+  var current = null; // { id, progressAtFetch, fetchedAt, duration, isPlaying }
+
+  function fmt(ms){
+    var s = Math.max(0, Math.floor(ms / 1000));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  function renderProgress(){
+    if (!current || !current.duration) return;
+    var p = current.progressAtFetch;
+    if (current.isPlaying) p += (Date.now() - current.fetchedAt);
+    if (p > current.duration) p = current.duration;
+    $("progress-fill").style.width = (p / current.duration * 100) + "%";
+    $("time-elapsed").textContent = fmt(p);
+    $("time-total").textContent = fmt(current.duration);
+  }
+  setInterval(renderProgress, 1000);
+
+  function renderTrack(data){
+    var item = data && data.item;
+    if (!item || !item.name){
+      current = null;
+      show("clock");
+      $("idle-text").textContent = "Nada sonando ahora. Pon música en Spotify y aparece aquí sola.";
+      return;
+    }
+    var images = (item.album && item.album.images) || [];
+    var art = images.length ? images[0].url : "";
+    var artists = (item.artists || []).map(function(a){ return a.name; }).join(", ");
+
+    if (!current || current.id !== item.id){
+      if (art) {
+        $("album-art").src = art;
+        $("bg-blur").style.backgroundImage = "url('" + art + "')";
+      }
+      $("track-name").textContent = item.name;
+      $("track-artist").textContent = artists;
+      $("track-album").textContent = item.album ? item.album.name : "";
+    }
+    current = {
+      id: item.id,
+      progressAtFetch: data.progress_ms || 0,
+      fetchedAt: Date.now(),
+      duration: item.duration_ms || 0,
+      isPlaying: !!data.is_playing
+    };
+    $("paused-badge").classList.toggle("show", !data.is_playing);
+    renderProgress();
+    show("playing");
+  }
+
+  function poll(){
+    getAccessToken().then(function(token){
+      return fetch("https://api.spotify.com/v1/me/player/currently-playing", {
+        headers: { "Authorization": "Bearer " + token }
+      }).then(function(res){
+        if (res.status === 204){ current = null; show("clock"); return; }
+        if (res.status === 401){
+          return refreshAccessToken().then(function(){ poll(); }).catch(function(){ goAuth("Tu sesión de Spotify caducó. Vuelve a conectar."); });
+        }
+        if (res.status === 429){
+          var wait = parseInt(res.headers.get("Retry-After") || "10", 10);
+          clearTimeout(pollTimer);
+          pollTimer = setTimeout(poll, Math.max(wait, 5) * 1000);
+          return;
+        }
+        if (!res.ok){
+          $("idle-text").textContent = "Spotify no respondió (error " + res.status + "). Reintentando solo…";
+          if (!current) show("clock");
+          return;
+        }
+        return res.json().then(renderTrack);
+      });
+    }).catch(function(){
+      goAuth("Tu sesión de Spotify caducó. Vuelve a conectar.");
+    }).then(function(){
+      clearTimeout(pollTimer);
+      pollTimer = setTimeout(poll, POLL_MS);
+    });
+  }
+
+  function startPolling(){
+    clearTimeout(pollTimer);
+    poll();
+  }
+
+  function goAuth(msg){
+    clearTimeout(pollTimer);
+    current = null;
+    clearTokens();
+    show("auth");
+    if (msg) showError("auth-error", msg);
+  }
+
+  /* ---------------- wake lock ---------------- */
+  var wakeLock = null;
+  function keepAwake(){
+    if ("wakeLock" in navigator){
+      navigator.wakeLock.request("screen").then(function(lock){
+        wakeLock = lock;
+      }).catch(function(){});
+    }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && (views.playing.classList.contains("active") || views.clock.classList.contains("active"))) keepAwake();
+  });
+
+  /* ---------------- setup / settings wiring ---------------- */
+  function saveClientId(value){
+    var v = (value || "").trim();
+    if (!/^[0-9a-fA-F]{32}$/.test(v)){
+      return "Ese no parece un Client ID válido: son 32 caracteres (letras y números) y lo encuentras en el panel de tu app en Spotify, como «Client ID». Revísalo y pégalo de nuevo.";
+    }
+    var changed = v !== getClientId();
+    localStorage.setItem(LS.clientId, v);
+    if (changed) clearTokens();
+    return null;
+  }
+
+  $("redirect-uri").textContent = redirectUri();
+  $("sheet-uri").textContent = redirectUri();
+
+  $("btn-copy-uri").addEventListener("click", function(){
+    var uri = redirectUri();
+    function done(){ toast("Dirección copiada"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(uri).then(done).catch(function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = uri;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch(e){ toast("Copia la dirección manualmente"); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  $("btn-save-client").addEventListener("click", function(){
+    var err = saveClientId($("client-id-input").value);
+    if (err){ showError("setup-error", err); return; }
+    showError("setup-error", null);
+    show("auth");
+  });
+
+  $("btn-login").addEventListener("click", startLogin);
+  $("btn-change-client").addEventListener("click", function(){
+    localStorage.removeItem(LS.clientId);
+    clearTokens();
+    $("client-id-input").value = "";
+    show("setup");
+  });
+
+  /* settings sheet */
+  var sheet = $("sheet");
+  function openSheet(){
+    $("sheet-client-id").value = getClientId();
+    sheet.classList.add("open");
+  }
+  function closeSheet(){ sheet.classList.remove("open"); }
+  var gearBtns = document.querySelectorAll("[data-settings]");
+  for (var i = 0; i < gearBtns.length; i++) gearBtns[i].addEventListener("click", openSheet);
+  $("sheet-backdrop").addEventListener("click", closeSheet);
+  $("btn-sheet-close").addEventListener("click", closeSheet);
+  $("btn-sheet-save").addEventListener("click", function(){
+    var err = saveClientId($("sheet-client-id").value);
+    if (err){ toast(err); return; }
+    closeSheet();
+    if (localStorage.getItem(LS.access)) { toast("Client ID actualizado"); startPolling(); }
+    else show("auth");
+  });
+  $("btn-disconnect").addEventListener("click", function(){
+    closeSheet();
+    goAuth(null);
+    toast("Spotify desconectado de esta tablet");
+  });
+  $("btn-fullscreen").addEventListener("click", function(){
+    var el = document.documentElement;
+    if (document.fullscreenElement){ document.exitFullscreen(); }
+    else if (el.requestFullscreen){ el.requestFullscreen().catch(function(){}); }
+    closeSheet();
+  });
+
+  /* ---------------- boot ---------------- */
+  function boot(){
+    var url = new URL(window.location.href);
+    var code = url.searchParams.get("code");
+    var authError = url.searchParams.get("error");
+
+    if (code || authError){
+      window.history.replaceState({}, document.title, redirectUri());
+    }
+
+    if (!getClientId()){
+      show("setup");
+      return;
+    }
+    if (authError){
+      show("auth");
+      showError("auth-error", "Spotify canceló o rechazó la autorización. Toca «Conectar con Spotify» para intentarlo de nuevo.");
+      return;
+    }
+    if (code){
+      show("clock");
+      $("idle-text").textContent = "Conectando con tu Spotify…";
+      exchangeCode(code).then(function(ok){
+        if (ok){ keepAwake(); startPolling(); }
+      });
+      return;
+    }
+    if (localStorage.getItem(LS.access) || localStorage.getItem(LS.refresh)){
+      show("clock");
+      $("idle-text").textContent = "Conectando con tu Spotify…";
+      keepAwake();
+      startPolling();
+      return;
+    }
+    show("auth");
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
