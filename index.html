@@ -101,6 +101,36 @@
   .icon-btn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,20,.55);color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;padding:0}
   .icon-btn svg{width:21px;height:21px;fill:currentColor}
   .icon-btn:active{background:rgba(50,50,50,.7)}
+  .topbar-actions{display:flex;gap:10px;align-items:center}
+  .mode-switch{pointer-events:auto;display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,20,.55)}
+  .mode-btn{min-height:40px;padding:0 17px;border:none;border-radius:999px;background:transparent;color:rgba(255,255,255,.72);font-size:14px;font-weight:650}
+  .mode-btn.active{background:var(--green);color:#04150a}
+  .mode-btn:active{filter:brightness(1.15)}
+
+  /* ---------- lyrics panel ---------- */
+  #lyrics-panel{display:none;flex:1 1 auto;min-width:0;width:100%;max-width:660px;height:100%;max-height:74vh;flex-direction:column;background:rgba(8,8,8,.42);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 22px 14px}
+  #view-playing.lyrics-on #lyrics-panel{display:flex}
+  #view-playing.lyrics-on #album-art{width:min(36vh,80vw);height:min(36vh,80vw)}
+  #view-playing.lyrics-on .track-info{max-width:330px;flex:0 1 auto}
+  #lyrics-status{font-size:16.5px;color:var(--muted);line-height:1.55;padding:12px 2px}
+  #lyrics-scroll{position:relative;overflow-y:auto;flex:1;min-height:0;padding:12px 2px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
+  .lyric-line{font-size:clamp(18px,2.1vw,25px);line-height:1.4;font-weight:550;color:rgba(255,255,255,.34);padding:7px 2px;transition:color .3s ease;overflow-wrap:break-word}
+  .lyric-line.near{color:rgba(255,255,255,.62)}
+  .lyric-line.active{color:#fff;font-weight:800;font-size:clamp(21px,2.5vw,29px)}
+  .lyric-line.instrumental{letter-spacing:.35em}
+  .lyric-line.instrumental.active{color:rgba(255,255,255,.8)}
+  #lyrics-plain{white-space:pre-wrap;font-size:clamp(16px,1.9vw,21px);line-height:1.65;color:rgba(255,255,255,.88);overflow-wrap:break-word}
+  .lyrics-source{font-size:11.5px;color:rgba(255,255,255,.38);margin-top:10px;letter-spacing:.02em}
+  @media (orientation:portrait){
+    #view-playing.lyrics-on .playing-inner{gap:16px}
+    #view-playing.lyrics-on #album-art{width:min(38vw,24vh);height:min(38vw,24vh)}
+    #view-playing.lyrics-on .track-info{max-width:92vw}
+    #lyrics-panel{max-height:none;height:auto;min-height:0;max-width:94vw;padding:14px 18px 12px}
+    .lyric-line{text-align:center}
+    #lyrics-plain{text-align:center}
+    #lyrics-status{text-align:center}
+    .lyrics-source{text-align:center}
+  }
 
   /* ---------- settings sheet ---------- */
   #sheet{position:fixed;inset:0;display:none;z-index:20}
@@ -182,9 +212,15 @@
       <div class="mini-clock" data-clock>00:00</div>
       <div class="mini-date" data-date></div>
     </div>
-    <button class="icon-btn" data-settings type="button" aria-label="Ajustes">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.19.08.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
-    </button>
+    <div class="topbar-actions">
+      <div class="mode-switch" role="group" aria-label="Cambiar entre portada y letra">
+        <button class="mode-btn" id="btn-mode-cover" type="button" aria-pressed="true">Portada</button>
+        <button class="mode-btn" id="btn-mode-lyrics" type="button" aria-pressed="false">Letra</button>
+      </div>
+      <button class="icon-btn" data-settings type="button" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.19.08.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+      </button>
+    </div>
   </div>
   <div class="playing-inner">
     <img id="album-art" alt="Portada del álbum que está sonando" />
@@ -193,6 +229,14 @@
       <p id="track-artist">—</p>
       <p id="track-album"></p>
       <div class="paused-badge" id="paused-badge">EN PAUSA</div>
+    </div>
+    <div id="lyrics-panel">
+      <div id="lyrics-status">Buscando la letra…</div>
+      <div id="lyrics-scroll">
+        <div id="lyrics-lines"></div>
+        <div id="lyrics-plain" hidden></div>
+      </div>
+      <div class="lyrics-source" id="lyrics-source"></div>
     </div>
   </div>
   <div class="progress-wrap">
@@ -240,7 +284,8 @@
     access: "cuadro_spotify_access_token",
     refresh: "cuadro_spotify_refresh_token",
     expires: "cuadro_spotify_expires_at",
-    verifier: "cuadro_spotify_pkce_verifier"
+    verifier: "cuadro_spotify_pkce_verifier",
+    lyrics: "cuadro_spotify_show_lyrics"
   };
   var SCOPES = "user-read-currently-playing user-read-playback-state";
   var POLL_MS = 5000;
@@ -416,21 +461,204 @@
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   }
 
-  function renderProgress(){
-    if (!current || !current.duration) return;
+  function currentPositionMs(){
+    if (!current || !current.duration) return 0;
     var p = current.progressAtFetch;
     if (current.isPlaying) p += (Date.now() - current.fetchedAt);
     if (p > current.duration) p = current.duration;
+    if (p < 0) p = 0;
+    return p;
+  }
+
+  function renderProgress(){
+    if (!current || !current.duration) return;
+    var p = currentPositionMs();
     $("progress-fill").style.width = (p / current.duration * 100) + "%";
     $("time-elapsed").textContent = fmt(p);
     $("time-total").textContent = fmt(current.duration);
   }
   setInterval(renderProgress, 1000);
 
+  /* ---------------- lyrics (LRCLIB, una sola búsqueda por canción) ----------------
+     La sincronización NO pide nada más a Spotify: usa el mismo progreso
+     interpolado con el reloj local que ya mueve la barra. */
+  var lyricsPref = localStorage.getItem(LS.lyrics) === "1";
+  var lyricsCache = {};   // trackId -> { status: "loading"|"synced"|"plain"|"none", lines, plain }
+  var lyricsMeta = null;  // { name, artist, album, durationSec } de la canción actual
+  var lyricsBuiltFor = null;
+  var activeLyricIdx = -1;
+
+  function parseLRC(text){
+    var out = [];
+    var raw = String(text || "").split(/\r?\n/);
+    var re = /\[(\d{1,3}):(\d{2}(?:\.\d{1,3})?)\]/g;
+    for (var i = 0; i < raw.length; i++){
+      var line = raw[i];
+      var times = [];
+      var m, last = 0;
+      re.lastIndex = 0;
+      while ((m = re.exec(line)) !== null){
+        times.push((parseInt(m[1], 10) * 60 + parseFloat(m[2])) * 1000);
+        last = re.lastIndex;
+      }
+      if (!times.length) continue;
+      var txt = line.slice(last).trim();
+      for (var j = 0; j < times.length; j++) out.push({ time: times[j], text: txt });
+    }
+    out.sort(function(a, b){ return a.time - b.time; });
+    return out;
+  }
+
+  function pickSearchResult(results, durationSec){
+    var best = null, bestScore = Infinity;
+    for (var i = 0; i < results.length; i++){
+      var r = results[i];
+      if (!r || (!r.syncedLyrics && !r.plainLyrics)) continue;
+      var score = r.syncedLyrics ? 0 : 100000;
+      if (r.duration && durationSec) score += Math.abs(r.duration - durationSec) * 10;
+      score += i;
+      if (score < bestScore){ bestScore = score; best = r; }
+    }
+    return best;
+  }
+
+  function storeLyrics(trackId, data){
+    if (!data){ lyricsCache[trackId] = { status: "none" }; return; }
+    if (data.syncedLyrics){
+      var lines = parseLRC(data.syncedLyrics);
+      if (lines.length){ lyricsCache[trackId] = { status: "synced", lines: lines }; return; }
+    }
+    if (data.plainLyrics){ lyricsCache[trackId] = { status: "plain", plain: data.plainLyrics }; return; }
+    lyricsCache[trackId] = { status: "none" };
+  }
+
+  function loadLyrics(trackId, meta){
+    var cached = lyricsCache[trackId];
+    if (cached && cached.status !== "error"){ applyLyrics(); return; }
+    lyricsCache[trackId] = { status: "loading" };
+    applyLyrics();
+    var getParams = new URLSearchParams({
+      track_name: meta.name,
+      artist_name: meta.artist,
+      album_name: meta.album || "",
+      duration: String(meta.durationSec || 0)
+    });
+    fetch("https://lrclib.net/api/get?" + getParams.toString()).then(function(res){
+      return res.ok ? res.json() : null;
+    }).then(function(data){
+      if (data && (data.syncedLyrics || data.plainLyrics)) return data;
+      var searchParams = new URLSearchParams({ track_name: meta.name, artist_name: meta.artist });
+      return fetch("https://lrclib.net/api/search?" + searchParams.toString()).then(function(res){
+        return res.ok ? res.json() : null;
+      }).then(function(results){
+        return (results && results.length) ? pickSearchResult(results, meta.durationSec) : null;
+      });
+    }).then(function(data){
+      storeLyrics(trackId, data);
+      if (current && current.id === trackId){
+        applyLyrics();
+        if (lyricsCache[trackId].status === "none" && lyricsPref) toast("Sin letra disponible para esta canción");
+      }
+    }).catch(function(){
+      lyricsCache[trackId] = { status: "error" };
+      if (current && current.id === trackId){
+        applyLyrics();
+        if (lyricsPref) toast("No se pudo cargar la letra. Revisa tu conexión.");
+      }
+    });
+  }
+
+  function applyLyrics(){
+    var coverBtn = $("btn-mode-cover");
+    var lyricsBtn = $("btn-mode-lyrics");
+    coverBtn.classList.toggle("active", !lyricsPref);
+    coverBtn.setAttribute("aria-pressed", lyricsPref ? "false" : "true");
+    lyricsBtn.classList.toggle("active", lyricsPref);
+    lyricsBtn.setAttribute("aria-pressed", lyricsPref ? "true" : "false");
+    var entry = (current && lyricsCache[current.id]) || null;
+    // Sin letra (o no se pudo cargar) para esta canción: el cuadro vuelve solo a la portada.
+    var showPanel = lyricsPref && !!entry && entry.status !== "none" && entry.status !== "error";
+    views.playing.classList.toggle("lyrics-on", showPanel);
+    if (!showPanel) return;
+
+    var status = $("lyrics-status");
+    var scroll = $("lyrics-scroll");
+    var linesBox = $("lyrics-lines");
+    var plainBox = $("lyrics-plain");
+    var source = $("lyrics-source");
+
+    if (entry.status === "loading"){
+      status.textContent = "Buscando la letra…";
+      status.style.display = "block";
+      scroll.style.display = "none";
+      source.textContent = "";
+      return;
+    }
+    status.style.display = "none";
+    scroll.style.display = "block";
+
+    if (entry.status === "synced"){
+      plainBox.hidden = true;
+      linesBox.style.display = "block";
+      source.textContent = "Letra sincronizada · LRCLIB";
+      if (lyricsBuiltFor !== current.id){
+        lyricsBuiltFor = current.id;
+        activeLyricIdx = -1;
+        linesBox.innerHTML = "";
+        for (var i = 0; i < entry.lines.length; i++){
+          var d = document.createElement("div");
+          d.className = "lyric-line" + (entry.lines[i].text ? "" : " instrumental");
+          d.textContent = entry.lines[i].text || "···";
+          linesBox.appendChild(d);
+        }
+        scroll.scrollTop = 0;
+      }
+      updateLyricHighlight(true);
+    } else if (entry.status === "plain"){
+      linesBox.style.display = "none";
+      plainBox.hidden = false;
+      plainBox.textContent = entry.plain;
+      source.textContent = "Letra sin sincronizar · LRCLIB";
+      if (lyricsBuiltFor !== current.id){ lyricsBuiltFor = current.id; scroll.scrollTop = 0; }
+    }
+  }
+
+  function updateLyricHighlight(force){
+    if (!current || !views.playing.classList.contains("lyrics-on")) return;
+    var entry = lyricsCache[current.id];
+    if (!entry || entry.status !== "synced" || !entry.lines) return;
+    var pos = currentPositionMs();
+    var idx = -1;
+    for (var i = 0; i < entry.lines.length; i++){
+      if (entry.lines[i].time <= pos) idx = i; else break;
+    }
+    if (idx === activeLyricIdx && !force) return;
+    var box = $("lyrics-lines");
+    var kids = box.children;
+    for (var j = 0; j < kids.length; j++){
+      var cls = "";
+      if (j === idx) cls = "active";
+      else if (Math.abs(j - idx) === 1) cls = "near";
+      var base = "lyric-line" + (entry.lines[j].text ? "" : " instrumental");
+      kids[j].className = cls ? base + " " + cls : base;
+    }
+    activeLyricIdx = idx;
+    if (idx >= 0 && kids[idx]){
+      var scroller = $("lyrics-scroll");
+      var el = kids[idx];
+      var target = el.offsetTop - scroller.clientHeight / 2 + el.offsetHeight / 2;
+      if (typeof scroller.scrollTo === "function") scroller.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
+      else scroller.scrollTop = Math.max(0, target);
+    }
+  }
+  setInterval(function(){ updateLyricHighlight(false); }, 250);
+
   function renderTrack(data){
     var item = data && data.item;
     if (!item || !item.name){
       current = null;
+      lyricsMeta = null;
+      applyLyrics();
       show("clock");
       $("idle-text").textContent = "Nada sonando ahora. Pon música en Spotify y aparece aquí sola.";
       return;
@@ -438,8 +666,9 @@
     var images = (item.album && item.album.images) || [];
     var art = images.length ? images[0].url : "";
     var artists = (item.artists || []).map(function(a){ return a.name; }).join(", ");
+    var isNewTrack = !current || current.id !== item.id;
 
-    if (!current || current.id !== item.id){
+    if (isNewTrack){
       if (art) {
         $("album-art").src = art;
         $("bg-blur").style.backgroundImage = "url('" + art + "')";
@@ -447,6 +676,14 @@
       $("track-name").textContent = item.name;
       $("track-artist").textContent = artists;
       $("track-album").textContent = item.album ? item.album.name : "";
+      lyricsMeta = {
+        name: item.name,
+        artist: (item.artists && item.artists[0] && item.artists[0].name) || artists,
+        album: item.album ? item.album.name : "",
+        durationSec: Math.round((item.duration_ms || 0) / 1000)
+      };
+      lyricsBuiltFor = null;
+      activeLyricIdx = -1;
     }
     current = {
       id: item.id,
@@ -458,6 +695,10 @@
     $("paused-badge").classList.toggle("show", !data.is_playing);
     renderProgress();
     show("playing");
+    if (isNewTrack){
+      if (lyricsPref && lyricsMeta) loadLyrics(item.id, lyricsMeta);
+      else applyLyrics();
+    }
   }
 
   function poll(){
@@ -554,6 +795,23 @@
     showError("setup-error", null);
     show("auth");
   });
+
+  /* interruptor Portada / Letra: la preferencia se guarda en esta tablet */
+  function setLyricsPref(on){
+    var changed = on !== lyricsPref;
+    lyricsPref = on;
+    localStorage.setItem(LS.lyrics, on ? "1" : "0");
+    var cachedEntry = current ? lyricsCache[current.id] : null;
+    if (on && current && lyricsMeta && (!cachedEntry || cachedEntry.status === "error")){
+      loadLyrics(current.id, lyricsMeta);
+    } else {
+      applyLyrics();
+    }
+    if (on && changed) toast("Letra activada");
+  }
+  $("btn-mode-cover").addEventListener("click", function(){ setLyricsPref(false); });
+  $("btn-mode-lyrics").addEventListener("click", function(){ setLyricsPref(true); });
+  applyLyrics();
 
   $("btn-login").addEventListener("click", startLogin);
   $("btn-change-client").addEventListener("click", function(){
