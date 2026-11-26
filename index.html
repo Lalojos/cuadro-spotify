@@ -74,13 +74,15 @@
   #track-name{font-size:clamp(26px,4.2vw,46px);font-weight:750;line-height:1.12;margin:0 0 10px;letter-spacing:-.015em;overflow-wrap:break-word}
   #track-artist{font-size:clamp(17px,2.4vw,26px);color:#d8d8d2;margin:0 0 6px;font-weight:550;overflow-wrap:break-word}
   #track-album{font-size:clamp(14px,1.7vw,18px);color:var(--muted);margin:0}
-  .paused-badge{display:none;margin-top:18px;font-size:13px;font-weight:700;letter-spacing:.14em;color:#111;background:#e8e8e3;border-radius:999px;padding:7px 14px;width:max-content}
+  /* La insignia de pausa vive en la fila de tiempos, junto a la barra de
+     progreso: esa zona existe en modo Portada y en modo Letra, así que la
+     insignia se ve igual en los dos y no se pierde al cambiar de modo. */
+  .paused-badge{display:none;font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1.4;color:#111;background:#e8e8e3;border-radius:999px;padding:4px 12px}
   .paused-badge.show{display:block}
   @media (orientation:portrait){
     .playing-inner{flex-direction:column;gap:26px;text-align:center;padding:5vh 6vw}
     #album-art{width:min(74vw,52vh);height:min(74vw,52vh)}
     .track-info{max-width:92vw}
-    .paused-badge{margin-left:auto;margin-right:auto}
   }
   .progress-wrap{position:relative;padding:0 5vw calc(3.2vh + env(safe-area-inset-bottom))}
   .progress-track{height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
@@ -335,7 +337,6 @@
       <h2 id="track-name">—</h2>
       <p id="track-artist">—</p>
       <p id="track-album"></p>
-      <div class="paused-badge" id="paused-badge">EN PAUSA</div>
       <div class="up-next" id="up-next-side" aria-label="A continuación">
         <img class="up-next-thumb" alt="" />
         <div class="up-next-text">
@@ -356,7 +357,7 @@
   </div>
   <div class="progress-wrap">
     <div class="progress-track"><div id="progress-fill"></div></div>
-    <div class="progress-times"><span id="time-elapsed">0:00</span><span id="time-total">0:00</span></div>
+    <div class="progress-times"><span id="time-elapsed">0:00</span><span class="paused-badge" id="paused-badge">EN PAUSA</span><span id="time-total">0:00</span></div>
   </div>
   <div id="dim-overlay" title="Toca para volver a iluminar"></div>
 </section>
