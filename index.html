@@ -176,7 +176,16 @@
      canción, tenga el título una línea o dos. El tamaño de la letra lo
      calcula titleBarSize() en JS según la cantidad de palabras. */
   #lyrics-title-bar{display:none}
-  #view-playing.lyrics-on #lyrics-title-bar{display:block;width:100%;align-self:stretch;flex:0 0 auto;height:100px;padding:6px 5vw 0;font-size:40px;font-weight:750;line-height:1.12;letter-spacing:-.015em;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none}
+  /* position:relative + z-index son OBLIGATORIOS aquí: #bg-blur y #bg-shade
+     son capas absolutas que cubren todo el cuadro (el desenfoque de la
+     portada es opaco) y pintan POR ENCIMA de cualquier hijo en flujo sin
+     posicionar. La barra era el único contenido sin posicionar — ni
+     .playing-inner (relative), ni .progress-wrap (relative), ni .topbar
+     (z-index:5) tienen ese problema — así que ocupaba su espacio pero el
+     texto quedaba tapado detrás del fondo borroso y no se veía en ninguna
+     canción con portada. Con relative+z-index pinta sobre el fondo, como
+     el resto del contenido. */
+  #view-playing.lyrics-on #lyrics-title-bar{display:block;position:relative;z-index:2;width:100%;align-self:stretch;flex:0 0 auto;height:100px;padding:6px 5vw 0;font-size:40px;font-weight:750;line-height:1.12;letter-spacing:-.015em;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none;text-shadow:0 1px 10px rgba(0,0,0,.65)}
   #lyrics-title-artist{color:rgba(255,255,255,.62);font-weight:600}
   /* El texto va en un span de alto automático: fitTrackTitle() lo mide a él
      (la barra tiene alto fijo y su scrollHeight nunca bajaría de ese alto). */
