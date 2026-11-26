@@ -107,6 +107,49 @@
   .mode-btn.active{background:var(--green);color:#04150a}
   .mode-btn:active{filter:brightness(1.15)}
 
+  /* ---------- sleep timer (al costado, junto al interruptor) ---------- */
+  .sleep-wrap{position:relative;pointer-events:auto}
+  #btn-sleep{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,20,.55);color:rgba(255,255,255,.78);font-size:13.5px;font-weight:600;white-space:nowrap}
+  #btn-sleep svg{width:16px;height:16px;fill:currentColor;flex:0 0 auto}
+  #btn-sleep:active{background:rgba(50,50,50,.7)}
+  #btn-sleep.armed{color:#fff;border-color:rgba(255,255,255,.4)}
+  #btn-sleep.armed #sleep-label{font-variant-numeric:tabular-nums}
+  #sleep-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:178px;background:rgba(18,18,18,.96);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px;display:none;z-index:12;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+  #sleep-menu.open{display:block}
+  .sleep-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:0 13px;border:none;border-radius:9px;background:transparent;color:rgba(255,255,255,.85);font-size:14px;font-weight:550;text-align:left}
+  .sleep-opt:active{background:rgba(255,255,255,.09)}
+  .sleep-opt.active{color:var(--green)}
+  .sleep-opt.off{color:rgba(255,255,255,.5);border-top:1px solid rgba(255,255,255,.09);border-radius:0 0 9px 9px;margin-top:4px}
+  #dim-overlay{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:8}
+  #view-playing.sleep-dimmed #dim-overlay{opacity:.8;pointer-events:auto}
+
+  /* ---------- a continuación ---------- */
+  .cover-col{display:flex;flex-direction:column;gap:14px;flex:0 0 auto;min-width:0}
+  .up-next{display:none;align-items:center;gap:11px;min-width:0;text-align:left}
+  .up-next img{object-fit:cover;background:#222;flex:0 0 auto;border-radius:6px}
+  .up-next-text{min-width:0}
+  .up-next-label{font-size:10.5px;letter-spacing:.13em;font-weight:700;color:rgba(255,255,255,.45);margin:0 0 3px;text-transform:uppercase}
+  .up-next-name{font-weight:600;color:rgba(255,255,255,.88);margin:0;line-height:1.25;overflow-wrap:break-word}
+  .up-next-artist{color:rgba(255,255,255,.55);margin:2px 0 0;overflow-wrap:break-word}
+  /* Modo portada: a un lado, discreto; la portada manda */
+  #up-next-side{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);max-width:400px;opacity:.92}
+  #up-next-side img{width:46px;height:46px}
+  #up-next-side .up-next-name{font-size:15px}
+  #up-next-side .up-next-artist{font-size:13px}
+  #view-playing:not(.lyrics-on) #up-next-side.has-next{display:flex}
+  /* Modo letra: abajo de la portada, chiquito */
+  #up-next-under{width:100%}
+  #up-next-under img{width:38px;height:38px}
+  #up-next-under .up-next-name{font-size:13.5px}
+  #up-next-under .up-next-artist{font-size:12px}
+  #view-playing.lyrics-on #up-next-under.has-next{display:flex}
+  @media (orientation:portrait){
+    .cover-col{align-items:center}
+    #up-next-side{margin-left:auto;margin-right:auto}
+    #up-next-under{justify-content:center}
+    .topbar-actions{flex-wrap:wrap;justify-content:flex-end}
+  }
+
   /* ---------- lyrics panel ---------- */
   #lyrics-panel{display:none;flex:1 1 auto;min-width:0;width:100%;max-width:660px;height:100%;max-height:74vh;flex-direction:column;background:rgba(8,8,8,.42);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 22px 14px}
   #view-playing.lyrics-on #lyrics-panel{display:flex}
@@ -199,7 +242,7 @@
     <p class="status-line"><span class="dot"></span><span>Client ID guardado en esta tablet. Puedes cambiarlo cuando quieras desde el engrane, una vez conectado.</span></p>
     <button class="btn-primary" id="btn-login" type="button">Conectar con Spotify</button>
     <button class="btn-ghost" id="btn-change-client" type="button">Usar otro Client ID</button>
-    <p class="note">Permisos que pide: solo leer qué está sonando (<em>user-read-currently-playing</em> y <em>user-read-playback-state</em>). No puede cambiar tu música, ni ver tu contraseña.</p>
+    <p class="note">Permisos que pide: leer qué está sonando y qué sigue en la cola (<em>user-read-currently-playing</em> y <em>user-read-playback-state</em>) y pausar la reproducción (<em>user-modify-playback-state</em>) solo cuando termina el temporizador para dormir. No puede ver tu contraseña.</p>
   </div>
 </section>
 
@@ -213,6 +256,19 @@
       <div class="mini-date" data-date></div>
     </div>
     <div class="topbar-actions">
+      <div class="sleep-wrap">
+        <button id="btn-sleep" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Temporizador para dormir">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+          <span id="sleep-label">Dormir</span>
+        </button>
+        <div id="sleep-menu" role="menu" aria-label="Dormir en">
+          <button class="sleep-opt" type="button" data-minutes="15">En 15 min</button>
+          <button class="sleep-opt" type="button" data-minutes="30">En 30 min</button>
+          <button class="sleep-opt" type="button" data-minutes="45">En 45 min</button>
+          <button class="sleep-opt" type="button" data-minutes="60">En 60 min</button>
+          <button class="sleep-opt off" type="button" data-minutes="0">Apagar temporizador</button>
+        </div>
+      </div>
       <div class="mode-switch" role="group" aria-label="Cambiar entre portada y letra">
         <button class="mode-btn" id="btn-mode-cover" type="button" aria-pressed="true">Portada</button>
         <button class="mode-btn" id="btn-mode-lyrics" type="button" aria-pressed="false">Letra</button>
@@ -223,12 +279,30 @@
     </div>
   </div>
   <div class="playing-inner">
-    <img id="album-art" alt="Portada del álbum que está sonando" />
+    <div class="cover-col">
+      <img id="album-art" alt="Portada del álbum que está sonando" />
+      <div class="up-next" id="up-next-under" aria-label="A continuación">
+        <img class="up-next-thumb" alt="" />
+        <div class="up-next-text">
+          <p class="up-next-label">A continuación</p>
+          <p class="up-next-name"></p>
+          <p class="up-next-artist"></p>
+        </div>
+      </div>
+    </div>
     <div class="track-info">
       <h2 id="track-name">—</h2>
       <p id="track-artist">—</p>
       <p id="track-album"></p>
       <div class="paused-badge" id="paused-badge">EN PAUSA</div>
+      <div class="up-next" id="up-next-side" aria-label="A continuación">
+        <img class="up-next-thumb" alt="" />
+        <div class="up-next-text">
+          <p class="up-next-label">A continuación</p>
+          <p class="up-next-name"></p>
+          <p class="up-next-artist"></p>
+        </div>
+      </div>
     </div>
     <div id="lyrics-panel">
       <div id="lyrics-status">Buscando la letra…</div>
@@ -243,6 +317,7 @@
     <div class="progress-track"><div id="progress-fill"></div></div>
     <div class="progress-times"><span id="time-elapsed">0:00</span><span id="time-total">0:00</span></div>
   </div>
+  <div id="dim-overlay" title="Toca para volver a iluminar"></div>
 </section>
 
 <!-- ======== CLOCK / IDLE ======== -->
@@ -287,7 +362,7 @@
     verifier: "cuadro_spotify_pkce_verifier",
     lyrics: "cuadro_spotify_show_lyrics"
   };
-  var SCOPES = "user-read-currently-playing user-read-playback-state";
+  var SCOPES = "user-read-currently-playing user-read-playback-state user-modify-playback-state";
   var POLL_MS = 5000;
 
   var $ = function(id){ return document.getElementById(id); };
@@ -653,11 +728,146 @@
   }
   setInterval(function(){ updateLyricHighlight(false); }, 250);
 
+  /* ---------------- a continuación (cola de Spotify) ---------------- */
+  var nextTrack = null; // { name, artist, art }
+  var lastQueueFetch = 0;
+
+  function updateUpNextUI(){
+    var boxes = [$("up-next-under"), $("up-next-side")];
+    for (var i = 0; i < boxes.length; i++){
+      var box = boxes[i];
+      if (!box) continue;
+      if (!nextTrack || !nextTrack.name){ box.classList.remove("has-next"); continue; }
+      box.querySelector(".up-next-name").textContent = nextTrack.name;
+      box.querySelector(".up-next-artist").textContent = nextTrack.artist || "";
+      var img = box.querySelector(".up-next-thumb");
+      if (nextTrack.art){ img.src = nextTrack.art; img.style.display = ""; }
+      else img.style.display = "none";
+      box.classList.add("has-next");
+    }
+  }
+
+  function fetchQueue(){
+    lastQueueFetch = Date.now();
+    getAccessToken().then(function(token){
+      return fetch("https://api.spotify.com/v1/me/player/queue", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+    }).then(function(res){
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function(data){
+      var next = data && data.queue && data.queue.length ? data.queue[0] : null;
+      if (next && next.name){
+        var imgs = (next.album && next.album.images) || [];
+        nextTrack = {
+          name: next.name,
+          artist: (next.artists || []).map(function(a){ return a.name; }).join(", "),
+          art: imgs.length ? imgs[imgs.length - 1].url : ""
+        };
+      } else {
+        nextTrack = null;
+      }
+      updateUpNextUI();
+    }).catch(function(){ /* sin cola visible: se queda lo anterior */ });
+  }
+
+  /* ---------------- temporizador para dormir ---------------- */
+  var sleepEndAt = null;
+  var sleepMinutes = 0;
+  var undimSuppressUntil = 0;
+
+  function pausePlayback(){
+    return getAccessToken().then(function(token){
+      return fetch("https://api.spotify.com/v1/me/player/pause", {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    }).then(function(res){
+      if (res && (res.status === 403 || res.status === 401)){
+        toast("Para pausar al dormir, desconecta y vuelve a conectar Spotify: pide un permiso nuevo.");
+      }
+    }).catch(function(){});
+  }
+
+  function updateSleepUI(){
+    var btn = $("btn-sleep");
+    var label = $("sleep-label");
+    var opts = $("sleep-menu").querySelectorAll(".sleep-opt");
+    for (var i = 0; i < opts.length; i++){
+      opts[i].classList.toggle("active", sleepEndAt !== null && parseInt(opts[i].getAttribute("data-minutes"), 10) === sleepMinutes);
+    }
+    if (sleepEndAt === null){
+      btn.classList.remove("armed");
+      label.textContent = "Dormir";
+      return;
+    }
+    var remain = Math.max(0, sleepEndAt - Date.now());
+    btn.classList.add("armed");
+    label.textContent = "Dormir · " + fmt(remain);
+  }
+
+  function fireSleepTimer(){
+    sleepEndAt = null;
+    sleepMinutes = 0;
+    updateSleepUI();
+    undimSuppressUntil = Date.now() + 8000;
+    views.playing.classList.add("sleep-dimmed");
+    pausePlayback();
+    toast("A dormir: música en pausa y pantalla atenuada. Toca la pantalla para iluminarla.");
+  }
+
+  function setSleepTimer(minutes){
+    if (!minutes){
+      sleepEndAt = null;
+      sleepMinutes = 0;
+      toast("Temporizador apagado");
+    } else {
+      sleepMinutes = minutes;
+      sleepEndAt = Date.now() + minutes * 60000;
+      toast("Se pausa y se atenúa en " + minutes + " min");
+    }
+    updateSleepUI();
+  }
+  setInterval(function(){
+    if (sleepEndAt === null) return;
+    if (Date.now() >= sleepEndAt) fireSleepTimer();
+    else updateSleepUI();
+  }, 1000);
+
+  $("btn-sleep").addEventListener("click", function(ev){
+    ev.stopPropagation();
+    var menu = $("sleep-menu");
+    var open = menu.classList.toggle("open");
+    $("btn-sleep").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function(ev){
+    var menu = $("sleep-menu");
+    if (menu.classList.contains("open") && !menu.contains(ev.target)){
+      menu.classList.remove("open");
+      $("btn-sleep").setAttribute("aria-expanded", "false");
+    }
+  });
+  var sleepOpts = $("sleep-menu").querySelectorAll(".sleep-opt");
+  for (var s = 0; s < sleepOpts.length; s++){
+    sleepOpts[s].addEventListener("click", function(){
+      setSleepTimer(parseInt(this.getAttribute("data-minutes"), 10) || 0);
+      $("sleep-menu").classList.remove("open");
+      $("btn-sleep").setAttribute("aria-expanded", "false");
+    });
+  }
+  $("dim-overlay").addEventListener("click", function(){
+    views.playing.classList.remove("sleep-dimmed");
+  });
+  updateSleepUI();
+
   function renderTrack(data){
     var item = data && data.item;
     if (!item || !item.name){
       current = null;
       lyricsMeta = null;
+      nextTrack = null;
+      updateUpNextUI();
       applyLyrics();
       show("clock");
       $("idle-text").textContent = "Nada sonando ahora. Pon música en Spotify y aparece aquí sola.";
@@ -693,11 +903,15 @@
       isPlaying: !!data.is_playing
     };
     $("paused-badge").classList.toggle("show", !data.is_playing);
+    if (data.is_playing && Date.now() > undimSuppressUntil) views.playing.classList.remove("sleep-dimmed");
     renderProgress();
     show("playing");
     if (isNewTrack){
+      fetchQueue();
       if (lyricsPref && lyricsMeta) loadLyrics(item.id, lyricsMeta);
       else applyLyrics();
+    } else if (Date.now() - lastQueueFetch > 30000){
+      fetchQueue();
     }
   }
 
