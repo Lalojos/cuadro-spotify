@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<noscript><style>#view-setup{display:flex}</style></noscript>
+<link rel="icon" href="data:," />
+<title>Cuadro Spotify en vivo</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#070707;
+    --panel:#141414;
+    --panel2:#1c1c1c;
+    --line:#2a2a2a;
+    --text:#f5f5f2;
+    --muted:#a8a8a3;
+    --faint:#6f6f6a;
+    --green:#1db954;
+    --green-dark:#148a3c;
+    --red:#e5534b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,[role="button"],input:not([type="checkbox"]){min-height:44px}
+  button{font:inherit;cursor:pointer}
+
+  /* ---------- generic views ---------- */
+  .view{position:fixed;inset:0;display:none}
+  .view.active{display:flex}
+
+  /* ---------- setup / auth ---------- */
+  .scroll-view{overflow-y:auto;align-items:flex-start;justify-content:center;padding:28px 18px 48px}
+  .card{width:100%;max-width:560px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px 26px 30px}
+  .card h1{font-size:26px;line-height:1.2;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+  .card .lead{color:var(--muted);font-size:15.5px;line-height:1.55;margin:0 0 22px}
+  .step{display:flex;gap:14px;margin:0 0 18px}
+  .step-num{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--green);margin-top:2px}
+  .step-body{flex:1;min-width:0}
+  .step-body h2{font-size:16px;margin:2px 0 5px;font-weight:650}
+  .step-body p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+  .step-body a{color:var(--green);text-decoration:underline;text-underline-offset:2px}
+  .uri-box{display:flex;gap:8px;margin-top:10px}
+  .uri-box code{flex:1;min-width:0;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13px;font-family:ui-monospace,Consolas,monospace;word-break:break-all;line-height:1.45;color:#e8e8e3}
+  .btn-copy{flex:0 0 auto;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0 16px;font-size:14px;font-weight:600}
+  .btn-copy:active{background:#262626}
+  label.field{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:4px 0 8px;letter-spacing:.02em}
+  input[type="text"]{width:100%;background:#0b0b0b;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-size:15px;font-family:ui-monospace,Consolas,monospace;outline:none}
+  input[type="text"]:focus{border-color:var(--green)}
+  .btn-primary{width:100%;margin-top:16px;background:var(--green);color:#04150a;border:none;border-radius:999px;padding:14px 20px;font-size:16px;font-weight:700;min-height:52px}
+  .btn-primary:active{background:var(--green-dark)}
+  .btn-ghost{width:100%;margin-top:10px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:600}
+  .note{font-size:13px;color:var(--faint);line-height:1.55;margin:16px 0 0}
+  .error-msg{display:none;background:#2a1210;border:1px solid #5a2320;color:#f2b8b3;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5;margin:0 0 16px}
+  .error-msg.show{display:block}
+  .status-line{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14.5px;margin:0 0 20px;line-height:1.5}
+  .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+  .dot.off{background:var(--faint)}
+
+  /* ---------- playing ---------- */
+  #view-playing{flex-direction:column;background:#000}
+  #bg-blur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(60px) brightness(.45) saturate(1.2);transform:scale(1.15);transition:background-image .6s}
+  #bg-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.55))}
+  .playing-inner{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:5vw;padding:4vh 5vw;min-height:0}
+  #album-art{width:min(58vh,88vw);height:min(58vh,88vw);max-width:560px;max-height:560px;object-fit:cover;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.65);background:#181818;flex:0 0 auto}
+  .track-info{min-width:0;max-width:520px}
+  #track-name{font-size:clamp(26px,4.2vw,46px);font-weight:750;line-height:1.12;margin:0 0 10px;letter-spacing:-.015em;overflow-wrap:break-word}
+  #track-artist{font-size:clamp(17px,2.4vw,26px);color:#d8d8d2;margin:0 0 6px;font-weight:550;overflow-wrap:break-word}
+  #track-album{font-size:clamp(14px,1.7vw,18px);color:var(--muted);margin:0}
+  /* La insignia de pausa vive en la fila de tiempos, junto a la barra de
+     progreso: esa zona existe en modo Portada y en modo Letra, así que la
+     insignia se ve igual en los dos y no se pierde al cambiar de modo. */
+  .paused-badge{display:none;font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1.4;color:#111;background:#e8e8e3;border-radius:999px;padding:4px 12px}
+  .paused-badge.show{display:block}
+  @media (orientation:portrait){
+    .playing-inner{flex-direction:column;gap:26px;text-align:center;padding:5vh 6vw}
+    #album-art{width:min(74vw,52vh);height:min(74vw,52vh)}
+    .track-info{max-width:92vw}
+  }
+  .progress-wrap{position:relative;padding:0 5vw calc(3.2vh + env(safe-area-inset-bottom))}
+  .progress-track{height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+  #progress-fill{height:100%;width:0%;background:#fff;border-radius:99px;transition:width .9s linear}
+  .progress-times{display:flex;justify-content:space-between;font-size:12.5px;color:rgba(255,255,255,.65);margin-top:8px;font-variant-numeric:tabular-nums}
+
+  /* ---------- clock (idle) ---------- */
+  #view-clock{flex-direction:column;align-items:center;justify-content:center;background:#000;text-align:center;padding:24px}
+  #big-clock{font-size:clamp(84px,19vw,220px);font-weight:200;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  #big-date{margin-top:14px;font-size:clamp(17px,3.4vw,26px);color:var(--muted);font-weight:450;text-transform:capitalize}
+  #idle-note{margin-top:34px;font-size:14px;color:var(--faint);display:flex;align-items:center;gap:9px}
+  #idle-note .dot{width:8px;height:8px;flex-basis:8px}
+
+  /* ---------- top bar on display views ---------- */
+  .topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(14px + env(safe-area-inset-top)) 18px 0;z-index:5;pointer-events:none}
+  .topbar .mini-clock{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .topbar .mini-date{font-size:12.5px;color:rgba(255,255,255,.6);text-transform:capitalize;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .icon-btn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,20,.55);color:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;padding:0}
+  .icon-btn svg{width:21px;height:21px;fill:currentColor}
+  .icon-btn:active{background:rgba(50,50,50,.7)}
+  .topbar-actions{display:flex;gap:10px;align-items:center}
+  .mode-switch{pointer-events:auto;display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,20,.55)}
+  .mode-btn{min-height:40px;padding:0 17px;border:none;border-radius:999px;background:transparent;color:rgba(255,255,255,.72);font-size:14px;font-weight:650}
+  .mode-btn.active{background:var(--green);color:#04150a}
+  .mode-btn:active{filter:brightness(1.15)}
+
+  /* ---------- sleep timer (al costado, junto al interruptor) ---------- */
+  .sleep-wrap{position:relative;pointer-events:auto}
+  #btn-sleep{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,20,.55);color:rgba(255,255,255,.78);font-size:13.5px;font-weight:600;white-space:nowrap}
+  #btn-sleep svg{width:16px;height:16px;fill:currentColor;flex:0 0 auto}
+  #btn-sleep:active{background:rgba(50,50,50,.7)}
+  #btn-sleep.armed{color:#fff;border-color:rgba(255,255,255,.4)}
+  #btn-sleep.armed #sleep-label{font-variant-numeric:tabular-nums}
+  #sleep-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:178px;background:rgba(18,18,18,.96);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px;display:none;z-index:12;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+  #sleep-menu.open{display:block}
+  .sleep-opt{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:0 13px;border:none;border-radius:9px;background:transparent;color:rgba(255,255,255,.85);font-size:14px;font-weight:550;text-align:left}
+  .sleep-opt:active{background:rgba(255,255,255,.09)}
+  .sleep-opt.active{color:var(--green)}
+  .sleep-opt.off{color:rgba(255,255,255,.5);border-top:1px solid rgba(255,255,255,.09);border-radius:0 0 9px 9px;margin-top:4px}
+  #dim-overlay{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:8}
+  #view-playing.sleep-dimmed #dim-overlay{opacity:.8;pointer-events:auto}
+
+  /* ---------- a continuación ---------- */
+  .cover-col{display:flex;flex-direction:column;gap:14px;flex:0 0 auto;min-width:0}
+  .up-next{display:none;align-items:center;gap:11px;min-width:0;text-align:left}
+  .up-next img{object-fit:cover;background:#222;flex:0 0 auto;border-radius:6px}
+  .up-next-text{min-width:0}
+  .up-next-label{font-size:10.5px;letter-spacing:.13em;font-weight:700;color:rgba(255,255,255,.45);margin:0 0 3px;text-transform:uppercase}
+  .up-next-name{font-weight:600;color:rgba(255,255,255,.88);margin:0;line-height:1.25;overflow-wrap:break-word}
+  .up-next-artist{color:rgba(255,255,255,.55);margin:2px 0 0;overflow-wrap:break-word}
+  /* Modo portada: a un lado, discreto; la portada manda */
+  #up-next-side{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);max-width:400px;opacity:.92}
+  #up-next-side img{width:46px;height:46px}
+  #up-next-side .up-next-name{font-size:15px}
+  #up-next-side .up-next-artist{font-size:13px}
+  #view-playing:not(.lyrics-on) #up-next-side.has-next{display:flex}
+  /* Modo letra: abajo de la portada, chiquito */
+  #up-next-under{width:100%}
+  #up-next-under img{width:38px;height:38px}
+  #up-next-under .up-next-name{font-size:13.5px}
+  #up-next-under .up-next-artist{font-size:12px}
+  #view-playing.lyrics-on #up-next-under.has-next{display:flex}
+  @media (orientation:portrait){
+    .cover-col{align-items:center}
+    #up-next-side{margin-left:auto;margin-right:auto}
+    #up-next-under{justify-content:center}
+    .topbar-actions{flex-wrap:wrap;justify-content:flex-end}
+  }
+
+  /* ---------- lyrics panel ---------- */
+  #lyrics-panel{display:none;flex:1 1 auto;min-width:0;width:100%;max-width:920px;height:100%;max-height:79vh;flex-direction:column;background:rgba(8,8,8,.42);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:18px 22px 14px}
+  #view-playing.lyrics-on #lyrics-panel{display:flex}
+  #view-playing.lyrics-on #album-art{width:min(36vh,80vw);height:min(36vh,80vw)}
+  /* En modo letra la columna de metadatos (.track-info) desaparece por
+     completo: título y artista van en la barra de arriba en una sola línea
+     compacta, con el álbum debajo del artista, y así el panel de la letra
+     ocupa todo el ancho que queda a la derecha de la portada, sin que nada
+     lo apriete. En modo portada la columna vuelve a aparecer junto a la
+     portada con el título en grande, como siempre. */
+  #view-playing.lyrics-on .track-info{display:none}
+
+  /* ---------- barra de título a ancho completo (solo modo letra) ---------- */
+  /* En modo letra la barra de botones deja de flotar sobre la pantalla: ocupa
+     su propia fila en el flujo, con su espacio, y el panel de la letra empieza
+     debajo de ella. Así ningún botón tapa las primeras líneas de la letra. */
+  #view-playing.lyrics-on .topbar{position:relative;flex:0 0 auto}
+  /* La barra ocupa todo el ancho (width:100% explícito, sin depender del
+     estiramiento del flex) y tiene ALTO FIJO: cabe una línea de título a
+     tamaño máximo más la línea del álbum debajo, así el panel de abajo
+     nunca se mueve cuando cambia la canción. El título va siempre en UNA
+     sola línea («Título — Artista»): el tamaño de la letra lo calcula
+     titleBarSize() en JS según la cantidad de palabras y shrinkUntilFits()
+     lo reduce más si hace falta para que quepa sin partir palabras. */
+  #lyrics-title-bar{display:none}
+  /* position:relative + z-index son OBLIGATORIOS aquí: #bg-blur y #bg-shade
+     son capas absolutas que cubren todo el cuadro (el desenfoque de la
+     portada es opaco) y pintan POR ENCIMA de cualquier hijo en flujo sin
+     posicionar. La barra era el único contenido sin posicionar — ni
+     .playing-inner (relative), ni .progress-wrap (relative), ni .topbar
+     (z-index:5) tienen ese problema — así que ocupaba su espacio pero el
+     texto quedaba tapado detrás del fondo borroso y no se veía en ninguna
+     canción con portada. Con relative+z-index pinta sobre el fondo, como
+     el resto del contenido. */
+  #view-playing.lyrics-on #lyrics-title-bar{display:block;position:relative;z-index:2;width:100%;align-self:stretch;flex:0 0 auto;height:88px;padding:6px 5vw 0;font-size:40px;font-weight:750;line-height:1.12;letter-spacing:-.015em;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none;text-shadow:0 1px 10px rgba(0,0,0,.65)}
+  #lyrics-title-artist{color:rgba(255,255,255,.62);font-weight:600}
+  /* El nombre del álbum va debajo de la línea del artista, más chico y
+     atenuado, en su propia línea dentro de la misma barra. */
+  #lyrics-title-album{display:block;font-size:15px;font-weight:550;line-height:1.3;color:rgba(255,255,255,.55);margin-top:3px;white-space:nowrap;overflow:hidden;letter-spacing:0}
+  /* El texto va en un span de alto automático: fitTrackTitle() lo mide a él
+     (la barra tiene alto fijo y su scrollHeight nunca bajaría de ese alto).
+     nowrap es lo que garantiza la línea única: el texto no salta de línea,
+     su scrollWidth delata si no cabe y la letra se reduce hasta que quepa. */
+  #ltb-inner{display:block;white-space:nowrap}
+  #view-playing.lyrics-on .playing-inner{padding-top:0.5vh}
+  #lyrics-status{font-size:16.5px;color:var(--muted);line-height:1.55;padding:12px 2px}
+  #lyrics-scroll{position:relative;overflow-y:auto;flex:1;min-height:0;padding:12px 2px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
+  .lyric-line{font-size:clamp(18px,2.1vw,25px);line-height:1.4;font-weight:550;color:rgba(255,255,255,.34);padding:7px 2px;transition:color .3s ease;overflow-wrap:break-word}
+  .lyric-line.near{color:rgba(255,255,255,.62)}
+  .lyric-line.active{color:#fff;font-weight:800;font-size:clamp(21px,2.5vw,29px)}
+  .lyric-line.instrumental{letter-spacing:.35em}
+  .lyric-line.instrumental.active{color:rgba(255,255,255,.8)}
+  #lyrics-plain{white-space:pre-wrap;font-size:clamp(16px,1.9vw,21px);line-height:1.65;color:rgba(255,255,255,.88);overflow-wrap:break-word}
+  .lyrics-source{font-size:11.5px;color:rgba(255,255,255,.38);margin-top:10px;letter-spacing:.02em}
+  @media (orientation:portrait){
+    #view-playing.lyrics-on #lyrics-title-bar{text-align:center;padding-left:6vw;padding-right:6vw}
+    #view-playing.lyrics-on .playing-inner{gap:16px}
+    #view-playing.lyrics-on #album-art{width:min(38vw,24vh);height:min(38vw,24vh)}
+    #view-playing.lyrics-on .track-info{max-width:92vw;flex:0 1 auto;width:auto}
+    #lyrics-panel{max-height:none;height:auto;min-height:0;max-width:94vw;padding:14px 18px 12px}
+    .lyric-line{text-align:center}
+    #lyrics-plain{text-align:center}
+    #lyrics-status{text-align:center}
+    .lyrics-source{text-align:center}
+  }
+
+  /* ---------- clima ---------- */
+  .mini-weather{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .mini-weather .w-icon{font-size:16px;line-height:1}
+  .mini-weather .w-desc{font-weight:500;color:rgba(255,255,255,.62);font-size:12.5px}
+  #weather-main{margin-top:30px;width:min(560px,92vw);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:20px 22px 16px;text-align:left}
+  .weather-main-row{display:flex;align-items:center;gap:18px}
+  .weather-icon{font-size:52px;line-height:1;flex:0 0 auto}
+  .weather-temp{font-size:56px;font-weight:200;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .weather-main-text{min-width:0}
+  #w-desc{font-size:19px;font-weight:650;line-height:1.25;text-transform:capitalize}
+  #w-feels,#w-range{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .weather-details{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09)}
+  .weather-details span{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:700;margin-bottom:4px}
+  .weather-details strong{display:block;font-size:14.5px;font-weight:600;color:var(--text);overflow-wrap:break-word;line-height:1.3}
+  .weather-updated{margin-top:12px;font-size:12px;color:var(--faint)}
+  .conn-badge{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .conn-badge .dot{width:8px;height:8px;flex-basis:8px}
+  .conn-badge.warn .dot{background:#e8b93e}
+  .conn-badge.bad .dot{background:var(--red)}
+  @media (max-width:560px){.weather-details{grid-template-columns:1fr 1fr}.weather-temp{font-size:46px}.weather-icon{font-size:42px}}
+
+  /* ---------- settings sheet ---------- */
+  #sheet{position:fixed;inset:0;display:none;z-index:20}
+  #sheet.open{display:block}
+  #sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.65)}
+  #sheet-panel{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
+  #sheet-panel h2{margin:0 0 6px;font-size:19px}
+  #sheet-panel p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px}
+  #sheet-panel code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-all;color:#e8e8e3}
+  .btn-danger{width:100%;margin-top:10px;background:transparent;color:var(--red);border:1px solid #4a2320;border-radius:999px;padding:12px 20px;font-size:14.5px;font-weight:600}
+
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#222;border:1px solid var(--line);color:var(--text);border-radius:999px;padding:11px 20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:40;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ======== SETUP: falta el Client ID ======== -->
+<section class="view scroll-view" id="view-setup">
+  <div class="card">
+    <h1>Conecta tu Spotify</h1>
+    <p class="lead">Este cuadro funciona sin servidor: la página habla directo con Spotify usando el flujo seguro PKCE. Solo falta un
