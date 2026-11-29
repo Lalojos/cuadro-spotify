@@ -260,4 +260,1256 @@
 <section class="view scroll-view" id="view-setup">
   <div class="card">
     <h1>Conecta tu Spotify</h1>
-    <p class="lead">Este cuadro funciona sin servidor: la página habla directo con Spotify usando el flujo seguro PKCE. Solo falta un
+    <p class="lead">Este cuadro funciona sin servidor: la página habla directo con Spotify usando el flujo seguro PKCE. Solo falta una cosa, que haces una sola vez: crear una app gratuita en Spotify y pegar aquí su Client ID.</p>
+    <div class="error-msg" id="setup-error"></div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h2>Crea tu app en Spotify</h2>
+        <p>Entra a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>, inicia sesión con tu cuenta de Spotify y toca <strong>Create app</strong>. Ponle el nombre que quieras (por ejemplo «Cuadro») y acepta los términos.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h2>Registra esta dirección exacta</h2>
+        <p>En tu app, en <strong>Redirect URIs</strong>, pega esta dirección tal cual — es la dirección de esta misma página, calculada automáticamente — y guarda:</p>
+        <div class="uri-box">
+          <code id="redirect-uri">…</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h2>Pega tu Client ID</h2>
+        <p>En el panel de tu app copia el <strong>Client ID</strong> (no necesitas el Client Secret para nada) y pégalo aquí:</p>
+      </div>
+    </div>
+
+    <label class="field" for="client-id-input">CLIENT ID DE TU APP DE SPOTIFY</label>
+    <input type="text" id="client-id-input" placeholder="Ej. 0123456789abcdef0123456789abcdef" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <button class="btn-primary" id="btn-save-client" type="button">Guardar y continuar</button>
+    <p class="note">El Client ID se guarda solo en el navegador de esta tablet. No es tu contraseña y no da acceso a tu cuenta por sí solo: el acceso se autoriza en el siguiente paso, en la página oficial de Spotify.</p>
+  </div>
+</section>
+
+<!-- ======== AUTH: hay Client ID, falta iniciar sesión ======== -->
+<section class="view scroll-view" id="view-auth">
+  <div class="card">
+    <h1>Un paso más</h1>
+    <p class="lead">Ya tienes tu app registrada. Ahora autoriza este cuadro en Spotify: te lleva a la página oficial de Spotify, inicias sesión ahí y vuelves solo.</p>
+    <div class="error-msg" id="auth-error"></div>
+    <p class="status-line"><span class="dot"></span><span>Client ID guardado en esta tablet. Puedes cambiarlo cuando quieras desde el engrane, una vez conectado.</span></p>
+    <button class="btn-primary" id="btn-login" type="button">Conectar con Spotify</button>
+    <button class="btn-ghost" id="btn-change-client" type="button">Usar otro Client ID</button>
+    <p class="note">Si el botón no abre Spotify, ábrelo directo en Chrome (no desde la vista previa de WhatsApp u otra app), sin VPN ni bloqueador, y vuelve a tocarlo. Una vez conectado, la sesión se renueva sola antes de vencer y las fallas de Wi-Fi ya no la borran: el cuadro reintenta solo hasta recuperarse.</p>
+    <p class="note">Permisos que pide: leer qué está sonando y qué sigue en la cola (<em>user-read-currently-playing</em> y <em>user-read-playback-state</em>) y pausar la reproducción (<em>user-modify-playback-state</em>) solo cuando termina el temporizador para dormir. No puede ver tu contraseña.</p>
+  </div>
+</section>
+
+<!-- ======== PLAYING ======== -->
+<section class="view" id="view-playing">
+  <div id="bg-blur"></div>
+  <div id="bg-shade"></div>
+  <div class="topbar">
+    <div>
+      <div class="mini-clock" data-clock>00:00</div>
+      <div class="mini-date" data-date></div>
+      <div class="mini-weather" aria-label="Clima actual"><span class="w-icon" data-w-icon>·</span><span data-w-temp>—°</span><span class="w-desc" data-w-desc>Cargando clima…</span></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="sleep-wrap">
+        <button id="btn-sleep" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Temporizador para dormir">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+          <span id="sleep-label">Dormir</span>
+        </button>
+        <div id="sleep-menu" role="menu" aria-label="Dormir en">
+          <button class="sleep-opt" type="button" data-minutes="15">En 15 min</button>
+          <button class="sleep-opt" type="button" data-minutes="30">En 30 min</button>
+          <button class="sleep-opt" type="button" data-minutes="45">En 45 min</button>
+          <button class="sleep-opt" type="button" data-minutes="60">En 60 min</button>
+          <button class="sleep-opt off" type="button" data-minutes="0">Apagar temporizador</button>
+        </div>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Cambiar entre portada y letra">
+        <button class="mode-btn" id="btn-mode-cover" type="button" aria-pressed="true">Portada</button>
+        <button class="mode-btn" id="btn-mode-lyrics" type="button" aria-pressed="false">Letra</button>
+      </div>
+      <button class="icon-btn" data-settings type="button" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.19.08.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="lyrics-title-bar" aria-label="Canción actual"><span id="ltb-inner"><span id="lyrics-title-name"></span><span id="ltb-sep"> — </span><span id="lyrics-title-artist"></span></span><span id="lyrics-title-album"></span></div>
+  <div class="playing-inner">
+    <div class="cover-col">
+      <img id="album-art" alt="Portada del álbum que está sonando" />
+      <div class="up-next" id="up-next-under" aria-label="A continuación">
+        <img class="up-next-thumb" alt="" />
+        <div class="up-next-text">
+          <p class="up-next-label">A continuación</p>
+          <p class="up-next-name"></p>
+          <p class="up-next-artist"></p>
+        </div>
+      </div>
+    </div>
+    <div class="track-info">
+      <h2 id="track-name">—</h2>
+      <p id="track-artist">—</p>
+      <p id="track-album"></p>
+      <div class="up-next" id="up-next-side" aria-label="A continuación">
+        <img class="up-next-thumb" alt="" />
+        <div class="up-next-text">
+          <p class="up-next-label">A continuación</p>
+          <p class="up-next-name"></p>
+          <p class="up-next-artist"></p>
+        </div>
+      </div>
+    </div>
+    <div id="lyrics-panel">
+      <div id="lyrics-status">Buscando la letra…</div>
+      <div id="lyrics-scroll">
+        <div id="lyrics-lines"></div>
+        <div id="lyrics-plain" hidden></div>
+      </div>
+      <div class="lyrics-source" id="lyrics-source"></div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track"><div id="progress-fill"></div></div>
+    <div class="progress-times"><span id="time-elapsed">0:00</span><span class="paused-badge" id="paused-badge">EN PAUSA</span><span id="time-total">0:00</span></div>
+  </div>
+  <div id="dim-overlay" title="Toca para volver a iluminar"></div>
+</section>
+
+<!-- ======== CLOCK / IDLE ======== -->
+<section class="view" id="view-clock">
+  <div class="topbar">
+    <div></div>
+    <button class="icon-btn" data-settings type="button" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.42.34.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.19.08.47.02.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
+    </button>
+  </div>
+  <div id="big-clock" data-clock>00:00</div>
+  <div id="big-date" data-date></div>
+  <div id="weather-main" aria-label="Clima actual">
+    <div class="weather-main-row">
+      <div class="weather-icon" data-w-icon aria-hidden="true">·</div>
+      <div class="weather-temp"><span data-w-temp>—°</span></div>
+      <div class="weather-main-text">
+        <div id="w-desc" data-w-desc>Cargando clima…</div>
+        <div id="w-feels">Actualizando en vivo cada 10 minutos</div>
+        <div id="w-range"></div>
+      </div>
+    </div>
+    <div class="weather-details">
+      <div><span>Humedad</span><strong id="w-hum">—</strong></div>
+      <div><span>Viento</span><strong id="w-wind">—</strong></div>
+      <div><span>Ubicación</span><strong id="w-loc">Buscando…</strong></div>
+    </div>
+    <div class="weather-updated" id="w-updated">El clima se actualiza solo, sin tocar nada.</div>
+  </div>
+  <p id="idle-note"><span class="dot" id="idle-dot"></span><span id="idle-text">Nada sonando ahora. Pon música en Spotify y aparece aquí sola.</span></p>
+  <div><span class="conn-badge" id="conn-badge"><span class="dot"></span><span id="conn-text">Spotify: conectado</span></span></div>
+</section>
+
+<!-- ======== SETTINGS SHEET ======== -->
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div id="sheet-backdrop"></div>
+  <div id="sheet-panel">
+    <h2>Ajustes del cuadro</h2>
+    <p>Dirección registrada en tu app de Spotify (Redirect URI):<br /><code id="sheet-uri"></code></p>
+    <label class="field" for="sheet-client-id">CLIENT ID</label>
+    <input type="text" id="sheet-client-id" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <button class="btn-primary" id="btn-sheet-save" type="button">Guardar Client ID</button>
+    <button class="btn-ghost" id="btn-fullscreen" type="button">Pantalla completa</button>
+    <button class="btn-danger" id="btn-disconnect" type="button">Desconectar Spotify de esta tablet</button>
+    <button class="btn-ghost" id="btn-sheet-close" type="button">Cerrar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* Red de seguridad contra la pantalla negra: todas las pantallas nacen
+     ocultas y el script principal decide cuál mostrar. Si ese script no
+     logra arrancar en este navegador (almacenamiento bloqueado, navegador
+     muy viejo), a los 3 segundos se muestra la pantalla de configuración
+     con un mensaje, en vez de dejar el cuadro en negro sin explicación. */
+  window.__cuadroWatchdog = setTimeout(function(){
+    if (!document.querySelector(".view.active")){
+      var s = document.getElementById("view-setup");
+      if (s) s.classList.add("active");
+      var e = document.getElementById("setup-error");
+      if (e){
+        e.textContent = "El cuadro no pudo arrancar en este navegador. Ábrelo directo en Chrome actualizado e inténtalo de nuevo.";
+        e.classList.add("show");
+      }
+    }
+  }, 3000);
+</script>
+<script>
+(function(){
+  "use strict";
+
+  var LS = {
+    clientId: "cuadro_spotify_client_id",
+    access: "cuadro_spotify_access_token",
+    refresh: "cuadro_spotify_refresh_token",
+    expires: "cuadro_spotify_expires_at",
+    verifier: "cuadro_spotify_pkce_verifier",
+    challenge: "cuadro_spotify_pkce_challenge",
+    lyrics: "cuadro_spotify_show_lyrics",
+    wLat: "cuadro_spotify_weather_lat",
+    wLon: "cuadro_spotify_weather_lon",
+    wLoc: "cuadro_spotify_weather_loc"
+  };
+  var SCOPES = "user-read-currently-playing user-read-playback-state user-modify-playback-state";
+  var POLL_MS = 5000;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var views = { setup: $("view-setup"), auth: $("view-auth"), playing: $("view-playing"), clock: $("view-clock") };
+
+  /* Acceso seguro al almacenamiento. En algunas vistas — el cuadro abierto
+     desde el enlace de un chat, dentro de otra app, en modo incógnito o con
+     el almacenamiento bloqueado — tocar localStorage lanza un error, y como
+     el script lo usa al arrancar, moría antes de mostrar ninguna pantalla:
+     el cuadro se quedaba en negro. Ahora se prueba una vez: si el
+     almacenamiento real no responde, se usa uno en memoria para esta
+     sesión y la página arranca igual (solo habrá que pegar el Client ID y
+     conectar de nuevo en esa vista). */
+  var store = (function(){
+    try {
+      var probe = "__cuadro_probe__";
+      window.localStorage.setItem(probe, "1");
+      window.localStorage.removeItem(probe);
+      return window.localStorage;
+    } catch (e) {
+      var mem = {};
+      return {
+        getItem: function(k){ return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+        setItem: function(k, v){ mem[k] = String(v); },
+        removeItem: function(k){ delete mem[k]; }
+      };
+    }
+  })();
+
+  function pad2(n){ n = String(n); return n.length < 2 ? "0" + n : n; }
+
+  function redirectUri(){
+    return window.location.origin + window.location.pathname;
+  }
+
+  function show(name){
+    for (var k in views) views[k].classList.toggle("active", k === name);
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+
+  function showError(id, msg){
+    var el = $(id);
+    if (!msg){ el.classList.remove("show"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+
+  /* ---------------- clock ---------------- */
+  function tickClock(){
+    var now = new Date();
+    var hh = pad2(now.getHours());
+    var mm = pad2(now.getMinutes());
+    var time = hh + ":" + mm;
+    var date = now.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+    var clocks = document.querySelectorAll("[data-clock]");
+    for (var i = 0; i < clocks.length; i++) clocks[i].textContent = time;
+    var dates = document.querySelectorAll("[data-date]");
+    for (var j = 0; j < dates.length; j++) dates[j].textContent = date;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  /* ---------------- PKCE helpers ---------------- */
+  function base64UrlEncode(bytes){
+    var str = "";
+    for (var i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function randomVerifier(){
+    var arr = new Uint8Array(48);
+    window.crypto.getRandomValues(arr);
+    return base64UrlEncode(arr);
+  }
+  function sha256(text){
+    var enc = new TextEncoder().encode(text);
+    return window.crypto.subtle.digest("SHA-256", enc).then(function(buf){
+      return base64UrlEncode(new Uint8Array(buf));
+    });
+  }
+
+  /* ---------------- token storage ---------------- */
+  function getClientId(){ return (store.getItem(LS.clientId) || "").trim(); }
+  function saveTokens(data){
+    if (data.access_token) store.setItem(LS.access, data.access_token);
+    if (data.refresh_token) store.setItem(LS.refresh, data.refresh_token);
+    var secs = data.expires_in ? parseInt(data.expires_in, 10) : 3600;
+    store.setItem(LS.expires, String(Date.now() + secs * 1000));
+  }
+  function clearTokens(){
+    store.removeItem(LS.access);
+    store.removeItem(LS.refresh);
+    store.removeItem(LS.expires);
+  }
+  function tokenValid(){
+    var exp = parseInt(store.getItem(LS.expires) || "0", 10);
+    return !!store.getItem(LS.access) && exp - Date.now() > 60000;
+  }
+  function tokenExpiringSoon(){
+    var exp = parseInt(store.getItem(LS.expires) || "0", 10);
+    return !!store.getItem(LS.refresh) && exp - Date.now() < 5 * 60000;
+  }
+
+  function tokenRequest(params){
+    var body = new URLSearchParams(params);
+    return fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString()
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(json){ return { ok: res.ok, status: res.status, json: json }; });
+    }).catch(function(err){
+      // Falla de red (sin Wi-Fi, DNS, timeout): NO es una sesión caducada.
+      var e = new Error("network"); e.isNetwork = true; e.cause = err; throw e;
+    });
+  }
+
+  // Una sola renovación en vuelo: si el sondeo, el temporizador y la cola
+  // piden token a la vez, comparten la misma promesa y no se pisan.
+  var refreshPromise = null;
+  function refreshAccessToken(){
+    if (refreshPromise) return refreshPromise;
+    var rt = store.getItem(LS.refresh);
+    if (!rt){ var e0 = new Error("no-refresh"); e0.isAuth = true; return Promise.reject(e0); }
+    refreshPromise = tokenRequest({
+      grant_type: "refresh_token",
+      refresh_token: rt,
+      client_id: getClientId()
+    }).then(function(r){
+      refreshPromise = null;
+      if (!r.ok){
+        var desc = (r.json && (r.json.error || "")) || "";
+        var e = new Error("refresh-failed:" + desc);
+        // invalid_grant / invalid_client = la sesión sí murió de verdad.
+        // Cualquier otro error (500 de Spotify, etc.) se trata como temporal.
+        e.isAuth = (desc === "invalid_grant" || desc === "invalid_client" || r.status === 401);
+        throw e;
+      }
+      saveTokens(r.json);
+      setConnState("ok");
+      return r.json.access_token;
+    }).catch(function(err){
+      refreshPromise = null;
+      throw err;
+    });
+    return refreshPromise;
+  }
+
+  function getAccessToken(forceRefresh){
+    if (!forceRefresh && tokenValid()) return Promise.resolve(store.getItem(LS.access));
+    return refreshAccessToken();
+  }
+
+  /* Estado de conexión visible en la pantalla de reloj: deja claro si el
+     cuadro sigue conectado, si está reintentando por red o si sí caducó. */
+  function setConnState(state, msg){
+    var badge = $("conn-badge");
+    var txt = $("conn-text");
+    var dot = $("idle-dot");
+    if (badge){
+      badge.classList.toggle("warn", state === "warn");
+      badge.classList.toggle("bad", state === "bad");
+    }
+    if (txt) txt.textContent = msg || (state === "ok" ? "Spotify: conectado" : state === "warn" ? "Spotify: reintentando conexión…" : "Spotify: sesión caducada");
+    if (dot) dot.style.background = state === "ok" ? "var(--green)" : state === "warn" ? "#e8b93e" : "var(--red)";
+  }
+
+  /* ---------------- auth flow ----------------
+     El reto PKCE se PREPARA al mostrar la pantalla de conexión (no al tocar
+     el botón). Así, al tocar «Conectar con Spotify» el salto a Spotify es
+     inmediato y síncrono, dentro del toque: algunos Chrome/Android bloquean
+     o pierden la navegación cuando ocurre después de una promesa async, y
+     el botón parecía no hacer nada. */
+  var pkceReady = false;
+  function prepareLogin(){
+    pkceReady = false;
+    if (!window.crypto || !window.crypto.subtle) return Promise.resolve(false);
+    try {
+      var verifier = randomVerifier();
+      store.setItem(LS.verifier, verifier);
+      return sha256(verifier).then(function(challenge){
+        store.setItem(LS.challenge, challenge);
+        pkceReady = true;
+        return true;
+      }).catch(function(){ return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+  function doRedirect(){
+    var challenge = store.getItem(LS.challenge);
+    if (!challenge) return false;
+    var params = new URLSearchParams({
+      client_id: getClientId(),
+      response_type: "code",
+      redirect_uri: redirectUri(),
+      scope: SCOPES,
+      code_challenge_method: "S256",
+      code_challenge: challenge
+    });
+    window.location.href = "https://accounts.spotify.com/authorize?" + params.toString();
+    return true;
+  }
+  function startLogin(){
+    showError("auth-error", null);
+    if (!window.crypto || !window.crypto.subtle){
+      showError("auth-error", "Este navegador no soporta el inicio de sesión seguro (Web Crypto). Ábrelo en Chrome actualizado, directo desde el navegador (no desde la vista previa de otra app).");
+      return;
+    }
+    if (pkceReady && doRedirect()) return;
+    // Respaldo: si la preparación aún no terminó, prepáralo y salta en cuanto esté.
+    var btn = $("btn-login");
+    if (btn){ btn.disabled = true; btn.textContent = "Abriendo Spotify…"; }
+    prepareLogin().then(function(ok){
+      if (btn){ btn.disabled = false; btn.textContent = "Conectar con Spotify"; }
+      if (ok) doRedirect();
+      else showError("auth-error", "No se pudo preparar el inicio de sesión. Recarga la página e inténtalo de nuevo.");
+    });
+  }
+
+  function exchangeCode(code){
+    var verifier = store.getItem(LS.verifier);
+    if (!verifier){
+      show("auth");
+      showError("auth-error", "Se perdió el paso de seguridad del inicio de sesión. Toca «Conectar con Spotify» otra vez.");
+      return Promise.resolve(false);
+    }
+    return tokenRequest({
+      grant_type: "authorization_code",
+      code: code,
+      redirect_uri: redirectUri(),
+      client_id: getClientId(),
+      code_verifier: verifier
+    }).then(function(r){
+      store.removeItem(LS.verifier);
+      store.removeItem(LS.challenge);
+      pkceReady = false;
+      if (!r.ok){
+        show("auth");
+        var desc = (r.json && (r.json.error_description || r.json.error)) || "error desconocido";
+        showError("auth-error", "Spotify rechazó el inicio de sesión (" + desc + "). Revisa que la Redirect URI de tu app sea exactamente la de esta página e inténtalo de nuevo.");
+        return false;
+      }
+      saveTokens(r.json);
+      setConnState("ok");
+      return true;
+    }).catch(function(err){
+      show("auth");
+      prepareLogin();
+      showError("auth-error", err && err.isNetwork ? "Sin conexión con Spotify al terminar el inicio de sesión. Revisa el Wi-Fi y toca «Conectar con Spotify» de nuevo: tu Client ID sigue guardado." : "Sin conexión con Spotify al terminar el inicio de sesión. Revisa el Wi-Fi e inténtalo de nuevo.");
+      return false;
+    });
+  }
+
+  /* ---------------- now playing ---------------- */
+  var pollTimer = null;
+  var current = null; // { id, progressAtFetch, fetchedAt, duration, isPlaying }
+
+  function fmt(ms){
+    var s = Math.max(0, Math.floor(ms / 1000));
+    return Math.floor(s / 60) + ":" + pad2(s % 60);
+  }
+
+  function currentPositionMs(){
+    if (!current || !current.duration) return 0;
+    var p = current.progressAtFetch;
+    if (current.isPlaying) p += (Date.now() - current.fetchedAt);
+    if (p > current.duration) p = current.duration;
+    if (p < 0) p = 0;
+    return p;
+  }
+
+  function renderProgress(){
+    if (!current || !current.duration) return;
+    var p = currentPositionMs();
+    $("progress-fill").style.width = (p / current.duration * 100) + "%";
+    $("time-elapsed").textContent = fmt(p);
+    $("time-total").textContent = fmt(current.duration);
+  }
+  setInterval(renderProgress, 1000);
+
+  /* ---------------- lyrics (LRCLIB, una sola búsqueda por canción) ----------------
+     La sincronización NO pide nada más a Spotify: usa el mismo progreso
+     interpolado con el reloj local que ya mueve la barra. */
+  var lyricsPref = store.getItem(LS.lyrics) === "1";
+  var lyricsCache = {};   // trackId -> { status: "loading"|"synced"|"plain"|"none", lines, plain }
+  var lyricsMeta = null;  // { name, artist, album, durationSec } de la canción actual
+  var lyricsBuiltFor = null;
+  var activeLyricIdx = -1;
+
+  function parseLRC(text){
+    var out = [];
+    var raw = String(text || "").split(/\r?\n/);
+    var re = /\[(\d{1,3}):(\d{2}(?:\.\d{1,3})?)\]/g;
+    for (var i = 0; i < raw.length; i++){
+      var line = raw[i];
+      var times = [];
+      var m, last = 0;
+      re.lastIndex = 0;
+      while ((m = re.exec(line)) !== null){
+        times.push((parseInt(m[1], 10) * 60 + parseFloat(m[2])) * 1000);
+        last = re.lastIndex;
+      }
+      if (!times.length) continue;
+      var txt = line.slice(last).trim();
+      for (var j = 0; j < times.length; j++) out.push({ time: times[j], text: txt });
+    }
+    out.sort(function(a, b){ return a.time - b.time; });
+    return out;
+  }
+
+  function pickSearchResult(results, durationSec){
+    var best = null, bestScore = Infinity;
+    for (var i = 0; i < results.length; i++){
+      var r = results[i];
+      if (!r || (!r.syncedLyrics && !r.plainLyrics)) continue;
+      var score = r.syncedLyrics ? 0 : 100000;
+      if (r.duration && durationSec) score += Math.abs(r.duration - durationSec) * 10;
+      score += i;
+      if (score < bestScore){ bestScore = score; best = r; }
+    }
+    return best;
+  }
+
+  function storeLyrics(trackId, data){
+    if (!data){ lyricsCache[trackId] = { status: "none" }; return; }
+    if (data.syncedLyrics){
+      var lines = parseLRC(data.syncedLyrics);
+      if (lines.length){ lyricsCache[trackId] = { status: "synced", lines: lines }; return; }
+    }
+    if (data.plainLyrics){ lyricsCache[trackId] = { status: "plain", plain: data.plainLyrics }; return; }
+    lyricsCache[trackId] = { status: "none" };
+  }
+
+  function loadLyrics(trackId, meta){
+    var cached = lyricsCache[trackId];
+    if (cached && cached.status !== "error"){ applyLyrics(); return; }
+    lyricsCache[trackId] = { status: "loading" };
+    applyLyrics();
+    var getParams = new URLSearchParams({
+      track_name: meta.name,
+      artist_name: meta.artist,
+      album_name: meta.album || "",
+      duration: String(meta.durationSec || 0)
+    });
+    fetch("https://lrclib.net/api/get?" + getParams.toString()).then(function(res){
+      return res.ok ? res.json() : null;
+    }).then(function(data){
+      if (data && (data.syncedLyrics || data.plainLyrics)) return data;
+      var searchParams = new URLSearchParams({ track_name: meta.name, artist_name: meta.artist });
+      return fetch("https://lrclib.net/api/search?" + searchParams.toString()).then(function(res){
+        return res.ok ? res.json() : null;
+      }).then(function(results){
+        return (results && results.length) ? pickSearchResult(results, meta.durationSec) : null;
+      });
+    }).then(function(data){
+      storeLyrics(trackId, data);
+      if (current && current.id === trackId){
+        applyLyrics();
+        if (lyricsCache[trackId].status === "none" && lyricsPref) toast("Sin letra disponible para esta canción");
+      }
+    }).catch(function(){
+      lyricsCache[trackId] = { status: "error" };
+      if (current && current.id === trackId){
+        applyLyrics();
+        if (lyricsPref) toast("No se pudo cargar la letra. Revisa tu conexión.");
+      }
+    });
+  }
+
+  /* El tamaño de la letra de la barra de título se decide por la cantidad de
+     palabras del texto que muestra («Título — Artista»): pocas palabras,
+     letra grande; muchas palabras, letra más chica, para que siempre quepa
+     en UNA sola línea compacta. Como la barra tiene alto fijo, al cambiar
+     de canción no se mueve nada del diseño. shrinkUntilFits() queda como
+     red de seguridad: la línea lleva nowrap, así que si el texto es más
+     ancho que la barra (una palabra larga como «Departamento» o un título
+     larguísimo) reduce la letra hasta leerlo completo. Nunca se parte una
+     palabra ni se usan puntos suspensivos. En modo letra la columna de
+     metadatos está oculta, así que solo se ajusta la barra. */
+  function titleBarSize(name, artist){
+    var text = (String(name || "") + " " + String(artist || "")).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    var parts = text ? text.split(" ") : [];
+    var words = Math.max(1, parts.length);
+    var longest = 0;
+    for (var i = 0; i < parts.length; i++) if (parts[i].length > longest) longest = parts[i].length;
+    var size;
+    if (words <= 3) size = 40;
+    else if (words <= 5) size = 35;
+    else if (words <= 8) size = 31;
+    else if (words <= 12) size = 27;
+    else if (words <= 17) size = 23;
+    else size = 20;
+    if (longest >= 16 && size > 26) size = 26;
+    if (longest >= 20 && size > 22) size = 22;
+    var factor = Math.min(1, Math.max(0.55, window.innerWidth / 1280));
+    return Math.round(size * factor);
+  }
+  function shrinkUntilFits(el, min, maxLines){
+    if (!el) return;
+    var size = parseFloat(window.getComputedStyle(el).fontSize) || 16;
+    var guard = 0;
+    while (guard++ < 40){
+      var cs = window.getComputedStyle(el);
+      var lh = parseFloat(cs.lineHeight);
+      if (isNaN(lh)) lh = size * 1.15;
+      /* scrollHeight incluye el padding vertical: se resta para medir solo
+         el texto y no achicar de más un título que sí cabe. */
+      var padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      var tooTall = maxLines > 0 && (el.scrollHeight - padV) > lh * maxLines + 2;
+      var tooWide = el.scrollWidth > el.clientWidth + 1;
+      if ((!tooTall && !tooWide) || size <= min) break;
+      size -= 1;
+      el.style.fontSize = size + "px";
+    }
+  }
+  function fitTrackTitle(){
+    var ids = ["track-name", "lyrics-title-bar", "ltb-inner", "track-artist", "track-album"];
+    for (var i = 0; i < ids.length; i++){
+      var el = $(ids[i]);
+      if (el) el.style.fontSize = "";
+    }
+    if (!views.playing.classList.contains("lyrics-on")) return;
+    var barText = $("ltb-inner");
+    barText.style.fontSize = titleBarSize($("lyrics-title-name").textContent, $("lyrics-title-artist").textContent) + "px";
+    shrinkUntilFits(barText, 14, 1);
+  }
+  window.addEventListener("resize", fitTrackTitle);
+
+  function applyLyrics(){
+    var coverBtn = $("btn-mode-cover");
+    var lyricsBtn = $("btn-mode-lyrics");
+    coverBtn.classList.toggle("active", !lyricsPref);
+    coverBtn.setAttribute("aria-pressed", lyricsPref ? "false" : "true");
+    lyricsBtn.classList.toggle("active", lyricsPref);
+    lyricsBtn.setAttribute("aria-pressed", lyricsPref ? "true" : "false");
+    var entry = (current && lyricsCache[current.id]) || null;
+    // Sin letra (o no se pudo cargar) para esta canción: el cuadro vuelve solo a la portada.
+    var showPanel = lyricsPref && !!entry && entry.status !== "none" && entry.status !== "error";
+    views.playing.classList.toggle("lyrics-on", showPanel);
+    fitTrackTitle();
+    if (!showPanel) return;
+
+    var status = $("lyrics-status");
+    var scroll = $("lyrics-scroll");
+    var linesBox = $("lyrics-lines");
+    var plainBox = $("lyrics-plain");
+    var source = $("lyrics-source");
+
+    if (entry.status === "loading"){
+      status.textContent = "Buscando la letra…";
+      status.style.display = "block";
+      scroll.style.display = "none";
+      source.textContent = "";
+      return;
+    }
+    status.style.display = "none";
+    scroll.style.display = "block";
+
+    if (entry.status === "synced"){
+      plainBox.hidden = true;
+      linesBox.style.display = "block";
+      source.textContent = "Letra sincronizada · LRCLIB";
+      if (lyricsBuiltFor !== current.id){
+        lyricsBuiltFor = current.id;
+        activeLyricIdx = -1;
+        linesBox.innerHTML = "";
+        for (var i = 0; i < entry.lines.length; i++){
+          var d = document.createElement("div");
+          d.className = "lyric-line" + (entry.lines[i].text ? "" : " instrumental");
+          d.textContent = entry.lines[i].text || "···";
+          linesBox.appendChild(d);
+        }
+        scroll.scrollTop = 0;
+      }
+      updateLyricHighlight(true);
+    } else if (entry.status === "plain"){
+      linesBox.style.display = "none";
+      plainBox.hidden = false;
+      plainBox.textContent = entry.plain;
+      source.textContent = "Letra sin sincronizar · LRCLIB";
+      if (lyricsBuiltFor !== current.id){ lyricsBuiltFor = current.id; scroll.scrollTop = 0; }
+    }
+  }
+
+  function updateLyricHighlight(force){
+    if (!current || !views.playing.classList.contains("lyrics-on")) return;
+    var entry = lyricsCache[current.id];
+    if (!entry || entry.status !== "synced" || !entry.lines) return;
+    var pos = currentPositionMs();
+    var idx = -1;
+    for (var i = 0; i < entry.lines.length; i++){
+      if (entry.lines[i].time <= pos) idx = i; else break;
+    }
+    if (idx === activeLyricIdx && !force) return;
+    var box = $("lyrics-lines");
+    var kids = box.children;
+    for (var j = 0; j < kids.length; j++){
+      var cls = "";
+      if (j === idx) cls = "active";
+      else if (Math.abs(j - idx) === 1) cls = "near";
+      var base = "lyric-line" + (entry.lines[j].text ? "" : " instrumental");
+      kids[j].className = cls ? base + " " + cls : base;
+    }
+    activeLyricIdx = idx;
+    if (idx >= 0 && kids[idx]){
+      var scroller = $("lyrics-scroll");
+      var el = kids[idx];
+      var target = el.offsetTop - scroller.clientHeight / 2 + el.offsetHeight / 2;
+      if (typeof scroller.scrollTo === "function") scroller.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
+      else scroller.scrollTop = Math.max(0, target);
+    }
+  }
+  setInterval(function(){ updateLyricHighlight(false); }, 250);
+
+  /* ---------------- a continuación (cola de Spotify) ---------------- */
+  var nextTrack = null; // { name, artist, art }
+  var lastQueueFetch = 0;
+
+  function updateUpNextUI(){
+    var boxes = [$("up-next-under"), $("up-next-side")];
+    for (var i = 0; i < boxes.length; i++){
+      var box = boxes[i];
+      if (!box) continue;
+      if (!nextTrack || !nextTrack.name){ box.classList.remove("has-next"); continue; }
+      box.querySelector(".up-next-name").textContent = nextTrack.name;
+      box.querySelector(".up-next-artist").textContent = nextTrack.artist || "";
+      var img = box.querySelector(".up-next-thumb");
+      if (nextTrack.art){ img.src = nextTrack.art; img.style.display = ""; }
+      else img.style.display = "none";
+      box.classList.add("has-next");
+    }
+  }
+
+  function fetchQueue(){
+    lastQueueFetch = Date.now();
+    getAccessToken().then(function(token){
+      return fetch("https://api.spotify.com/v1/me/player/queue", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+    }).then(function(res){
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function(data){
+      var next = data && data.queue && data.queue.length ? data.queue[0] : null;
+      if (next && next.name){
+        var imgs = (next.album && next.album.images) || [];
+        nextTrack = {
+          name: next.name,
+          artist: (next.artists || []).map(function(a){ return a.name; }).join(", "),
+          art: imgs.length ? imgs[imgs.length - 1].url : ""
+        };
+      } else {
+        nextTrack = null;
+      }
+      updateUpNextUI();
+    }).catch(function(){ /* sin cola visible: se queda lo anterior */ });
+  }
+
+  /* ---------------- temporizador para dormir ---------------- */
+  var sleepEndAt = null;
+  var sleepMinutes = 0;
+  var undimSuppressUntil = 0;
+
+  function pausePlayback(){
+    return getAccessToken().then(function(token){
+      return fetch("https://api.spotify.com/v1/me/player/pause", {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + token }
+      });
+    }).then(function(res){
+      if (res && (res.status === 403 || res.status === 401)){
+        toast("Para pausar al dormir, desconecta y vuelve a conectar Spotify: pide un permiso nuevo.");
+      }
+    }).catch(function(){});
+  }
+
+  function updateSleepUI(){
+    var btn = $("btn-sleep");
+    var label = $("sleep-label");
+    var opts = $("sleep-menu").querySelectorAll(".sleep-opt");
+    for (var i = 0; i < opts.length; i++){
+      opts[i].classList.toggle("active", sleepEndAt !== null && parseInt(opts[i].getAttribute("data-minutes"), 10) === sleepMinutes);
+    }
+    if (sleepEndAt === null){
+      btn.classList.remove("armed");
+      label.textContent = "Dormir";
+      return;
+    }
+    var remain = Math.max(0, sleepEndAt - Date.now());
+    btn.classList.add("armed");
+    label.textContent = "Dormir · " + fmt(remain);
+  }
+
+  function fireSleepTimer(){
+    sleepEndAt = null;
+    sleepMinutes = 0;
+    updateSleepUI();
+    undimSuppressUntil = Date.now() + 8000;
+    views.playing.classList.add("sleep-dimmed");
+    pausePlayback();
+    toast("A dormir: música en pausa y pantalla atenuada. Toca la pantalla para iluminarla.");
+  }
+
+  function setSleepTimer(minutes){
+    if (!minutes){
+      sleepEndAt = null;
+      sleepMinutes = 0;
+      toast("Temporizador apagado");
+    } else {
+      sleepMinutes = minutes;
+      sleepEndAt = Date.now() + minutes * 60000;
+      toast("Se pausa y se atenúa en " + minutes + " min");
+    }
+    updateSleepUI();
+  }
+  setInterval(function(){
+    if (sleepEndAt === null) return;
+    if (Date.now() >= sleepEndAt) fireSleepTimer();
+    else updateSleepUI();
+  }, 1000);
+
+  $("btn-sleep").addEventListener("click", function(ev){
+    ev.stopPropagation();
+    var menu = $("sleep-menu");
+    var open = menu.classList.toggle("open");
+    $("btn-sleep").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function(ev){
+    var menu = $("sleep-menu");
+    if (menu.classList.contains("open") && !menu.contains(ev.target)){
+      menu.classList.remove("open");
+      $("btn-sleep").setAttribute("aria-expanded", "false");
+    }
+  });
+  var sleepOpts = $("sleep-menu").querySelectorAll(".sleep-opt");
+  for (var s = 0; s < sleepOpts.length; s++){
+    sleepOpts[s].addEventListener("click", function(){
+      setSleepTimer(parseInt(this.getAttribute("data-minutes"), 10) || 0);
+      $("sleep-menu").classList.remove("open");
+      $("btn-sleep").setAttribute("aria-expanded", "false");
+    });
+  }
+  $("dim-overlay").addEventListener("click", function(){
+    views.playing.classList.remove("sleep-dimmed");
+  });
+  updateSleepUI();
+
+  function renderTrack(data){
+    var item = data && data.item;
+    if (!item || !item.name){
+      current = null;
+      lyricsMeta = null;
+      nextTrack = null;
+      updateUpNextUI();
+      applyLyrics();
+      show("clock");
+      $("idle-text").textContent = "Nada sonando ahora. Pon música en Spotify y aparece aquí sola.";
+      return;
+    }
+    var images = (item.album && item.album.images) || [];
+    var art = images.length ? images[0].url : "";
+    var artists = (item.artists || []).map(function(a){ return a.name; }).join(", ");
+    var isNewTrack = !current || current.id !== item.id;
+
+    if (isNewTrack){
+      if (art) {
+        $("album-art").src = art;
+        $("bg-blur").style.backgroundImage = "url('" + art + "')";
+      }
+      $("track-name").textContent = item.name;
+      $("lyrics-title-name").textContent = item.name;
+      $("lyrics-title-artist").textContent = artists;
+      $("lyrics-title-album").textContent = item.album ? item.album.name : "";
+      $("ltb-sep").style.display = artists ? "" : "none";
+      fitTrackTitle();
+      $("track-artist").textContent = artists;
+      $("track-album").textContent = item.album ? item.album.name : "";
+      lyricsMeta = {
+        name: item.name,
+        artist: (item.artists && item.artists[0] && item.artists[0].name) || artists,
+        album: item.album ? item.album.name : "",
+        durationSec: Math.round((item.duration_ms || 0) / 1000)
+      };
+      lyricsBuiltFor = null;
+      activeLyricIdx = -1;
+    }
+    current = {
+      id: item.id,
+      progressAtFetch: data.progress_ms || 0,
+      fetchedAt: Date.now(),
+      duration: item.duration_ms || 0,
+      isPlaying: !!data.is_playing
+    };
+    $("paused-badge").classList.toggle("show", !data.is_playing);
+    if (data.is_playing && Date.now() > undimSuppressUntil) views.playing.classList.remove("sleep-dimmed");
+    renderProgress();
+    show("playing");
+    if (isNewTrack){
+      fetchQueue();
+      if (lyricsPref && lyricsMeta) loadLyrics(item.id, lyricsMeta);
+      else applyLyrics();
+    } else if (Date.now() - lastQueueFetch > 30000){
+      fetchQueue();
+    }
+  }
+
+  /* Sondeo resistente: una falla de red NUNCA borra la sesión. Solo se
+     vuelve a la pantalla de conexión cuando Spotify rechaza el refresh
+     token de verdad (invalid_grant). Lo demás reintenta solo con espera
+     creciente (5s → 10s → 20s → 40s → 60s) y se recupera solo al volver
+     el Wi-Fi, sin que nadie toque la tablet. */
+  var pollFails = 0;
+  var polling = false;
+  function scheduleNext(delay){
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(poll, delay);
+  }
+  function retryDelay(){
+    var d = POLL_MS * Math.pow(2, Math.min(pollFails, 4));
+    return Math.min(Math.max(d, POLL_MS), 60000);
+  }
+  function noteTransientFailure(what){
+    pollFails++;
+    setConnState("warn", "Spotify: sin conexión, reintentando solo…");
+    if (!current){
+      show("clock");
+      $("idle-text").textContent = what || "Sin conexión por ahora. El cuadro reintenta solo y tu sesión sigue guardada.";
+    }
+    scheduleNext(retryDelay());
+  }
+  function poll(){
+    if (polling) return;
+    polling = true;
+    var finished = false;
+    function done(){ if (!finished){ finished = true; polling = false; } }
+    getAccessToken().then(function(token){
+      return fetch("https://api.spotify.com/v1/me/player/currently-playing", {
+        headers: { "Authorization": "Bearer " + token }
+      }).then(function(res){
+        if (res.status === 204){ pollFails = 0; setConnState("ok"); current = null; show("clock"); $("idle-text").textContent = "Nada sonando ahora. Pon música en Spotify y aparece aquí sola."; done(); scheduleNext(POLL_MS); return; }
+        if (res.status === 401){
+          // Token rechazado: fuerza UNA renovación y reintenta una vez.
+          return getAccessToken(true).then(function(token2){
+            return fetch("https://api.spotify.com/v1/me/player/currently-playing", { headers: { "Authorization": "Bearer " + token2 } });
+          }).then(function(res2){
+            if (res2.status === 204){ pollFails = 0; setConnState("ok"); current = null; show("clock"); done(); scheduleNext(POLL_MS); return; }
+            if (!res2.ok){ done(); noteTransientFailure(); return; }
+            return res2.json().then(function(data){ pollFails = 0; setConnState("ok"); renderTrack(data); done(); scheduleNext(POLL_MS); });
+          }).catch(function(err){
+            done();
+            if (err && err.isAuth) goAuth("Tu sesión de Spotify caducó. Vuelve a conectar.");
+            else noteTransientFailure();
+          });
+        }
+        if (res.status === 429){
+          var wait = parseInt(res.headers.get("Retry-After") || "10", 10);
+          done(); scheduleNext(Math.max(wait, 5) * 1000); return;
+        }
+        if (!res.ok){
+          done(); noteTransientFailure("Spotify no respondió (error " + res.status + "). Reintentando solo… tu sesión sigue guardada.");
+          return;
+        }
+        return res.json().then(function(data){ pollFails = 0; setConnState("ok"); renderTrack(data); done(); scheduleNext(POLL_MS); });
+      }).catch(function(){
+        // fetch rechazó = falla de red, no de sesión.
+        done(); noteTransientFailure();
+      });
+    }).catch(function(err){
+      done();
+      if (err && err.isAuth) goAuth("Tu sesión de Spotify caducó. Vuelve a conectar.");
+      else noteTransientFailure();
+    });
+  }
+
+  function startPolling(){
+    pollFails = 0;
+    clearTimeout(pollTimer);
+    poll();
+  }
+
+  function goAuth(msg){
+    clearTimeout(pollTimer);
+    polling = false;
+    current = null;
+    clearTokens();
+    setConnState("bad");
+    show("auth");
+    prepareLogin();
+    if (msg) showError("auth-error", msg);
+  }
+
+  // Renovación anticipada: cada minuto, si el token vence en menos de
+  // 5 minutos se renueva en silencio, para que nunca venza a mitad de uso.
+  setInterval(function(){
+    if (!store.getItem(LS.refresh)) return;
+    if (views.setup.classList.contains("active") || views.auth.classList.contains("active")) return;
+    if (tokenExpiringSoon()){
+      refreshAccessToken().catch(function(err){
+        if (err && err.isAuth) goAuth("Tu sesión de Spotify caducó. Vuelve a conectar.");
+        // Si fue red, el sondeo reintenta solo; la sesión NO se borra.
+      });
+    }
+  }, 60000);
+  // Al volver el Wi-Fi o al volver a ver la tablet: reconectar al instante.
+  window.addEventListener("online", function(){
+    toast("Volvió la conexión: reconectando con Spotify…");
+    pollFails = 0;
+    if (store.getItem(LS.refresh) && !views.auth.classList.contains("active") && !views.setup.classList.contains("active")) startPolling();
+    loadWeather();
+  });
+  window.addEventListener("offline", function(){ setConnState("warn", "Spotify: sin internet, esperando red…"); });
+
+  /* ---------------- clima en vivo (Open-Meteo, sin clave) ----------------
+     Se actualiza solo cada 10 minutos, al abrir el cuadro, al volver la
+     pantalla y al volver el internet. Usa la ubicación de la tablet si da
+     permiso; si no, usa Tenango del Valle, Edo. de México como respaldo
+     y lo dice en pantalla. Sin servidor y sin clave: directo a Open-Meteo. */
+  var WEATHER_MS = 10 * 60 * 1000;
+  var weatherTimer = null;
+  var weatherLoc = null; // { lat, lon, label, approx }
+  var WMO = {
+    0:["Despejado","☀"], 1:["Mayormente despejado","🌤"], 2:["Parcialmente nublado","⛅"], 3:["Nublado","☁"],
+    45:["Niebla","🌫"], 48:["Niebla","🌫"], 51:["Llovizna ligera","🌦"], 53:["Llovizna","🌦"], 55:["Llovizna intensa","🌦"],
+    56:["Llovizna helada","🌦"], 57:["Llovizna helada","🌦"], 61:["Lluvia ligera","🌧"], 63:["Lluvia","🌧"], 65:["Lluvia fuerte","🌧"],
+    66:["Lluvia helada","🌧"], 67:["Lluvia helada","🌧"], 71:["Nieve ligera","🌨"], 73:["Nieve","🌨"], 75:["Nieve fuerte","🌨"],
+    77:["Nieve granulada","🌨"], 80:["Chubascos ligeros","🌦"], 81:["Chubascos","🌦"], 82:["Chubascos fuertes","🌦"],
+    85:["Chubascos de nieve","🌨"], 86:["Chubascos de nieve","🌨"], 95:["Tormenta","⛈"], 96:["Tormenta con granizo","⛈"], 99:["Tormenta con granizo","⛈"]
+  };
+  function wmo(code){ return WMO[code] || ["Clima", "·"]; }
+  function setWeatherText(sel, val){ var els = document.querySelectorAll(sel); for (var i = 0; i < els.length; i++) els[i].textContent = val; }
+  function resolveWeatherLoc(){
+    var savedLat = parseFloat(store.getItem(LS.wLat) || "");
+    var savedLon = parseFloat(store.getItem(LS.wLon) || "");
+    if (!isNaN(savedLat) && !isNaN(savedLon)){
+      weatherLoc = { lat: savedLat, lon: savedLon, label: store.getItem(LS.wLoc) || "Tu ubicación", approx: false };
+      return;
+    }
+    // Respaldo: Tenango del Valle, Estado de México.
+    weatherLoc = { lat: 19.1086, lon: -99.5978, label: "Tenango del Valle (aprox.)", approx: true };
+    if (navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(function(pos){
+        weatherLoc = { lat: pos.coords.latitude, lon: pos.coords.longitude, label: "Tu ubicación", approx: false };
+        store.setItem(LS.wLat, String(pos.coords.latitude));
+        store.setItem(LS.wLon, String(pos.coords.longitude));
+        store.setItem(LS.wLoc, "Tu ubicación");
+        loadWeather();
+      }, function(){ /* sin permiso: se queda el respaldo */ }, { timeout: 8000, maximumAge: 3600000 });
+    }
+  }
+  function loadWeather(){
+    if (typeof fetch !== "function"){ setWeatherText("[data-w-desc]", "Clima no disponible en este navegador"); return; }
+    if (!weatherLoc) resolveWeatherLoc();
+    if (!weatherLoc) return;
+    var params = new URLSearchParams({
+      latitude: String(weatherLoc.lat), longitude: String(weatherLoc.lon),
+      current: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+      daily: "temperature_2m_max,temperature_2m_min",
+      timezone: "auto", forecast_days: "1"
+    });
+    fetch("https://api.open-meteo.com/v1/forecast?" + params.toString()).then(function(res){
+      if (!res.ok) throw new Error("weather-" + res.status);
+      return res.json();
+    }).then(function(data){
+      var c = data && data.current;
+      if (!c) throw new Error("weather-empty");
+      var info = wmo(c.weather_code);
+      var temp = Math.round(c.temperature_2m);
+      setWeatherText("[data-w-icon]", info[1]);
+      setWeatherText("[data-w-temp]", temp + "°");
+      setWeatherText("[data-w-desc]", info[0]);
+      $("w-feels").textContent = "Se siente como " + Math.round(c.apparent_temperature) + "°";
+      var d = data.daily || {};
+      if (d.temperature_2m_max && d.temperature_2m_min) $("w-range").textContent = "Hoy: máx " + Math.round(d.temperature_2m_max[0]) + "° · mín " + Math.round(d.temperature_2m_min[0]) + "°";
+      $("w-hum").textContent = Math.round(c.relative_humidity_2m) + " %";
+      $("w-wind").textContent = Math.round(c.wind_speed_10m) + " km/h";
+      $("w-loc").textContent = weatherLoc.label;
+      var t = new Date();
+      $("w-updated").textContent = "Actualizado " + pad2(t.getHours()) + ":" + pad2(t.getMinutes()) + " · se refresca solo cada 10 min · Open-Meteo";
+    }).catch(function(){
+      setWeatherText("[data-w-desc]", "Clima no disponible, reintentando…");
+      $("w-updated").textContent = "Sin datos del clima por ahora. Se reintenta solo en el siguiente ciclo.";
+    });
+  }
+  // El clima es un extra: si algo falla aquí, jamás debe tumbar el arranque.
+  try { resolveWeatherLoc(); loadWeather(); } catch (e) {}
+  clearInterval(weatherTimer);
+  weatherTimer = setInterval(loadWeather, WEATHER_MS);
+
+  /* ---------------- wake lock ---------------- */
+  var wakeLock = null;
+  function keepAwake(){
+    if ("wakeLock" in navigator){
+      navigator.wakeLock.request("screen").then(function(lock){
+        wakeLock = lock;
+      }).catch(function(){});
+    }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && (views.playing.classList.contains("active") || views.clock.classList.contains("active"))){
+      keepAwake();
+      // Al despertar la pantalla, refresca al momento en vez de esperar al ciclo.
+      pollFails = 0;
+      if (store.getItem(LS.refresh)) startPolling();
+      loadWeather();
+    }
+  });
+
+  /* ---------------- setup / settings wiring ---------------- */
+  function saveClientId(value){
+    var v = (value || "").trim();
+    if (!/^[0-9a-fA-F]{32}$/.test(v)){
+      return "Ese no parece un Client ID válido: son 32 caracteres (letras y números) y lo encuentras en el panel de tu app en Spotify, como «Client ID». Revísalo y pégalo de nuevo.";
+    }
+    var changed = v !== getClientId();
+    store.setItem(LS.clientId, v);
+    if (changed) clearTokens();
+    return null;
+  }
+
+  $("redirect-uri").textContent = redirectUri();
+  $("sheet-uri").textContent = redirectUri();
+
+  $("btn-save-client").addEventListener("click", function(){
+    var err = saveClientId($("client-id-input").value);
+    if (err){ showError("setup-error", err); return; }
+    showError("setup-error", null);
+    show("auth");
+    prepareLogin();
+  });
+
+  /* interruptor Portada / Letra: la preferencia se guarda en esta tablet */
+  function setLyricsPref(on){
+    var changed = on !== lyricsPref;
+    lyricsPref = on;
+    store.setItem(LS.lyrics, on ? "1" : "0");
+    var cachedEntry = current ? lyricsCache[current.id] : null;
+    if (on && current && lyricsMeta && (!cachedEntry || cachedEntry.status === "error")){
+      loadLyrics(current.id, lyricsMeta);
+    } else {
+      applyLyrics();
+    }
+    if (on && changed) toast("Letra activada");
+  }
+  $("btn-mode-cover").addEventListener("click", function(){ setLyricsPref(false); });
+  $("btn-mode-lyrics").addEventListener("click", function(){ setLyricsPref(true); });
+  applyLyrics();
+
+  $("btn-login").addEventListener("click", startLogin);
+  $("btn-change-client").addEventListener("click", function(){
+    store.removeItem(LS.clientId);
+    clearTokens();
+    $("client-id-input").value = "";
+    show("setup");
+  });
+
+  /* settings sheet */
+  var sheet = $("sheet");
+  function openSheet(){
+    $("sheet-client-id").value = getClientId();
+    sheet.classList.add("open");
+  }
+  function closeSheet(){ sheet.classList.remove("open"); }
+  var gearBtns = document.querySelectorAll("[data-settings]");
+  for (var i = 0; i < gearBtns.length; i++) gearBtns[i].addEventListener("click", openSheet);
+  $("sheet-backdrop").addEventListener("click", closeSheet);
+  $("btn-sheet-close").addEventListener("click", closeSheet);
+  $("btn-sheet-save").addEventListener("click", function(){
+    var err = saveClientId($("sheet-client-id").value);
+    if (err){ toast(err); return; }
+    closeSheet();
+    if (store.getItem(LS.access)) { toast("Client ID actualizado"); startPolling(); }
+    else { show("auth"); prepareLogin(); }
+  });
+  $("btn-disconnect").addEventListener("click", function(){
+    closeSheet();
+    goAuth(null);
+    toast("Spotify desconectado de esta tablet");
+  });
+  $("btn-fullscreen").addEventListener("click", function(){
+    var el = document.documentElement;
+    if (document.fullscreenElement){ document.exitFullscreen(); }
+    else if (el.requestFullscreen){ el.requestFullscreen().catch(function(){}); }
+    closeSheet();
+  });
+
+  /* ---------------- boot ---------------- */
+  function boot(){
+    var url = new URL(window.location.href);
+    var code = url.searchParams.get("code");
+    var authError = url.searchParams.get("error");
+
+    if (code || authError){
+      window.history.replaceState({}, document.title, redirectUri());
+    }
+
+    if (!getClientId()){
+      show("setup");
+      return;
+    }
+    if (authError){
+      show("auth");
+      prepareLogin();
+      showError("auth-error", "Spotify canceló o rechazó la autorización. Toca «Conectar con Spotify» para intentarlo de nuevo.");
+      return;
+    }
+    if (code){
+      show("clock");
+      $("idle-text").textContent = "Conectando con tu Spotify…";
+      exchangeCode(code).then(function(ok){
+        if (ok){ keepAwake(); startPolling(); }
+      });
+      return;
+    }
+    if (store.getItem(LS.access) || store.getItem(LS.refresh)){
+      show("clock");
+      $("idle-text").textContent = "Conectando con tu Spotify…";
+      setConnState("warn", "Spotify: reconectando…");
+      keepAwake();
+      startPolling();
+      return;
+    }
+    show("auth");
+    prepareLogin();
+  }
+
+  // Última red: si el arranque falla por lo que sea, se muestra la pantalla
+  // de configuración con un mensaje en vez de dejar el cuadro en negro.
+  try { boot(); }
+  catch (e) {
+    try {
+      show("setup");
+      showError("setup-error", "Algo falló al arrancar el cuadro en este navegador. Recarga la página; si sigue igual, ábrela directo en Chrome actualizado.");
+    } catch (e2) {}
+  }
+})();
+</script>
+</body>
+</html>
