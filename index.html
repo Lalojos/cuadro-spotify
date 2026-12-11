@@ -11,13 +11,17 @@
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button{font:inherit;cursor:pointer;color:inherit}button,[role="button"]{min-height:44px}
-.hub{display:grid;grid-template-columns:1fr 1.02fr;min-height:100vh}
-.left{padding:20px 22px 16px 24px;display:flex;flex-direction:column;gap:14px;border-right:1px solid #1a1a1a;min-width:0}
-.right{padding:18px 20px 18px 20px;display:flex;flex-direction:column;gap:12px;background:#0a0a0a;min-width:0;overflow-y:auto}
+.hub{display:grid;grid-template-columns:1fr;min-height:100vh;position:relative;z-index:1}
+.left{padding:20px 22px 16px 24px;display:flex;flex-direction:column;gap:14px;min-width:0;max-width:760px;margin:0 auto;width:100%}
+.right{padding:18px 20px 18px 20px;display:flex;flex-direction:column;gap:12px;background:#0a0a0a;min-width:0;overflow-y:auto;position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);transform:translateX(105%);transition:transform .25s ease;z-index:40;box-shadow:-12px 0 32px rgba(0,0,0,.55)}
+body.panel-open .right{transform:none}
+#bg-cover{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;filter:blur(48px) brightness(.32) saturate(1.2);transform:scale(1.25);opacity:0;transition:opacity .6s;pointer-events:none}
+#panel-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:35}body.panel-open #panel-bg{display:block}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}.top-bar .chip-btn{flex:1;min-height:44px}
 .clock-wrap{text-align:center;padding:2px 0 2px}
 #big-clock{font-size:clamp(72px,9vw,118px);font-weight:200;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 #big-date{font-size:clamp(18px,2vw,24px);font-weight:600;margin-top:10px;text-transform:capitalize}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.card{background:rgba(22,22,22,.85);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
 .card[aria-label="Clima"]{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:14px 18px}
 .weather-top{display:flex;align-items:center;gap:12px;flex:1 1 230px}
 .w-icon{font-size:30px;line-height:1}.w-temp{font-size:46px;font-weight:200;line-height:1;letter-spacing:-.03em}
@@ -28,7 +32,7 @@ button{font:inherit;cursor:pointer;color:inherit}button,[role="button"]{min-heig
 /* Spotify */
 .sp-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}.sp-logo{width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:13px}.sp-head b{letter-spacing:.08em;font-size:13px;color:#c8c8c2}
 .sp-main{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#album-art{width:76px;height:76px;border-radius:10px;object-fit:cover;background:#222;flex:0 0 auto}
+#album-art{width:110px;height:110px;border-radius:10px;object-fit:cover;background:#222;flex:0 0 auto}
 #album-art:not([src]){visibility:hidden}
 .sp-meta{flex:1;min-width:0}.sp-meta h2{margin:0;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-meta p{margin:3px 0 0;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sp-controls{display:flex;align-items:center;gap:6px;flex:1 1 100%;justify-content:center;margin-top:4px}
@@ -60,9 +64,11 @@ input[type=range]{flex:1;accent-color:var(--gold);height:36px}input[type=range].
 </style>
 </head>
 <body>
+<div id="bg-cover"></div><div id="panel-bg"></div>
 <div class="hub">
   <!-- IZQUIERDA -->
   <div class="left">
+    <div class="top-bar"><button class="chip-btn" id="btn-panel">Control del cuarto</button><button class="gear" id="btn-gear2" aria-label="Ajustes">⚙</button></div>
     <div class="clock-wrap"><div id="big-clock">--:--</div><div id="big-date">—</div></div>
 
     <section class="card" aria-label="Clima">
@@ -110,7 +116,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:36px}input[type=range].
 
   <!-- DERECHA -->
   <div class="right">
-    <div class="r-head"><h1>CONTROL DE HABITACIÓN</h1><span style="display:flex;gap:8px;align-items:center"><span class="pill" id="active-count">0 dispositivos activos</span><button class="gear" id="btn-gear" aria-label="Ajustes">⚙</button></span></div>
+    <div class="r-head"><h1>CONTROL DE HABITACIÓN</h1><span style="display:flex;gap:8px;align-items:center"><span class="pill" id="active-count">0 dispositivos activos</span><button class="gear" id="btn-close-panel" aria-label="Cerrar control">✕</button><button class="gear" id="btn-gear" aria-label="Ajustes">⚙</button></span></div>
 
     <section class="card" id="card-luces">
       <div class="dev-head"><div class="dev-icon gold">💡</div><div><small>LUCES</small><h2>Luces</h2></div><button class="switch" id="sw-luz" role="switch" aria-checked="false" aria-label="Encender luces"></button></div>
@@ -192,7 +198,7 @@ function parseLRC(t){var out=[],re=/\[(\d+):(\d{2}(?:\.\d+)?)\]/g;String(t||"").
 function loadLyrics(meta){if(lyricsCache[meta.id]){lyricsLines=lyricsCache[meta.id];return}lyricsLines=null;$("lyr-cur").textContent="Buscando letra…";$("lyr-next").textContent="";var q=new URLSearchParams({track_name:meta.name,artist_name:meta.artist,album_name:meta.album||"",duration:String(meta.dur)});fetch("https://lrclib.net/api/get?"+q).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.syncedLyrics){lyricsLines=parseLRC(d.syncedLyrics);lyricsCache[meta.id]=lyricsLines;$("lyr-src").textContent="Letra sincronizada · LRCLIB"}else if(d&&d.plainLyrics){$("lyr-cur").textContent=d.plainLyrics.split("\n")[0]||"—";$("lyr-src").textContent="Letra · LRCLIB"}else{$("lyr-cur").textContent="Sin letra disponible";$("lyr-src").textContent=""}}).catch(function(){$("lyr-cur").textContent="Sin letra por ahora"})}
 function updateLyr(){if(!lyricsLines||!current)return;var p=posMs(),idx=-1;for(var i=0;i<lyricsLines.length;i++){if(lyricsLines[i].time<=p)idx=i;else break}if(idx===activeLyr)return;activeLyr=idx;if(idx>=0){$("lyr-cur").textContent=lyricsLines[idx].text||"···";$("lyr-next").textContent=lyricsLines[idx+1]?lyricsLines[idx+1].text+"…":""}}
 function api(path,method){return getToken().then(function(t){return fetch("https://api.spotify.com/v1"+path,{method:method||"GET",headers:{"Authorization":"Bearer "+t}})})}
-function renderTrack(d){var it=d&&d.item;if(!it){current=null;$("album-art").removeAttribute("src");$("track-name").textContent="Nada sonando";$("track-artist").textContent="Pon música en Spotify";$("paused-badge").classList.remove("show");return}var isNew=!current||current.id!==it.id;if(isNew){var img=(it.album&&it.album.images&&it.album.images[0])?it.album.images[0].url:"";if(img)$("album-art").src=img;$("track-name").textContent=it.name;$("track-artist").textContent=(it.artists||[]).map(function(a){return a.name}).join(", ");$("track-album").textContent=it.album?it.album.name:"";activeLyr=-1;loadLyrics({id:it.id,name:it.name,artist:it.artists&&it.artists[0]?it.artists[0].name:"",album:it.album?it.album.name:"",dur:Math.round((it.duration_ms||0)/1000)})}current={id:it.id,progress:d.progress_ms||0,at:Date.now(),duration:it.duration_ms||0,playing:!!d.is_playing};$("btn-play").textContent=d.is_playing?"⏸":"▶";$("paused-badge").classList.toggle("show",!d.is_playing);if(d.shuffle_state!==undefined)$("btn-shuffle").classList.toggle("on",!!d.shuffle_state);if(d.repeat_state)$("btn-repeat").classList.toggle("on",d.repeat_state!=="off");renderProgress()}
+function renderTrack(d){var it=d&&d.item;if(!it){current=null;$("album-art").removeAttribute("src");$("bg-cover").style.opacity="0";$("track-name").textContent="Nada sonando";$("track-artist").textContent="Pon música en Spotify";$("paused-badge").classList.remove("show");return}var isNew=!current||current.id!==it.id;if(isNew){var img=(it.album&&it.album.images&&it.album.images[0])?it.album.images[0].url:"";if(img){$("album-art").src=img;$("bg-cover").style.backgroundImage="url("+img+")";$("bg-cover").style.opacity="1";}$("track-name").textContent=it.name;$("track-artist").textContent=(it.artists||[]).map(function(a){return a.name}).join(", ");$("track-album").textContent=it.album?it.album.name:"";activeLyr=-1;loadLyrics({id:it.id,name:it.name,artist:it.artists&&it.artists[0]?it.artists[0].name:"",album:it.album?it.album.name:"",dur:Math.round((it.duration_ms||0)/1000)})}current={id:it.id,progress:d.progress_ms||0,at:Date.now(),duration:it.duration_ms||0,playing:!!d.is_playing};$("btn-play").textContent=d.is_playing?"⏸":"▶";$("paused-badge").classList.toggle("show",!d.is_playing);if(d.shuffle_state!==undefined)$("btn-shuffle").classList.toggle("on",!!d.shuffle_state);if(d.repeat_state)$("btn-repeat").classList.toggle("on",d.repeat_state!=="off");renderProgress()}
 var polling=false;
 function poll(){if(polling||!store.getItem(LS.refresh))return;polling=true;getToken().then(function(t){return fetch("https://api.spotify.com/v1/me/player",{headers:{"Authorization":"Bearer "+t}})}).then(function(r){if(r.status===204){current=null;setConn("ok");polling=false;return null}if(!r.ok)throw new Error("sp"+r.status);return r.json()}).then(function(d){polling=false;if(d){setConn("ok");renderTrack(d)}}).catch(function(e){polling=false;if(e&&e.isAuth){setConn("bad")}else setConn("warn")})}
 setInterval(poll,30000); // cada 30 s, no 5 s: con 5 s se quemaba la cuota de Spotify (QUOTA_EXCEEDED)
@@ -230,6 +236,10 @@ $("ps4-suspend").onclick=function(){bPost("/ps4/suspend",{}).then(function(){$("
 /* Modo Relax */
 $("btn-relax").onclick=function(){if(!bridgeOnline){$("relax-status").textContent="Modo Relax no aplicado: el puente no está disponible.";$("relax-status").className="status-line warn";toast("Modo Relax cancelado: sin puente");return}luzRGB={r:255,g:180,b:100};$("luz-range").value=15;$("luz-pct").textContent="15%";bPost("/luz",{on:true,r:255,g:180,b:100,brillo:15}).then(function(){confirmed.luz=true;$("sw-luz").setAttribute("aria-checked","true");updateCount()}).then(function(){$("relax-status").textContent="Modo Relax activo: luces cálidas al 15% y la música sigue sonando.";$("relax-status").className="status-line ok";setTimeout(poll,700)}).catch(function(e){$("relax-status").textContent="Modo Relax no se completó: revisa el puente.";$("relax-status").className="status-line warn"})};
 $("btn-gear").onclick=function(){$("sheet-client").value=getClientId();$("sheet-bridge").value=bridgeBase();setSheetBridge(bridgeOnline?"Puente conectado: "+bridgeBase():"Puente sin conexión: "+bridgeBase());$("sheet").classList.add("open")};
+$("btn-panel").onclick=function(){document.body.classList.add("panel-open")};
+$("btn-close-panel").onclick=function(){document.body.classList.remove("panel-open")};
+$("panel-bg").onclick=function(){document.body.classList.remove("panel-open")};
+$("btn-gear2").onclick=$("btn-gear").onclick;
 $("btn-fullscreen").onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){toast("La tablet no dejó poner pantalla completa")});$("sheet").classList.remove("open")}};
 $("sheet-bg").onclick=$("btn-sheet-close").onclick=function(){$("sheet").classList.remove("open")};
 $("btn-sheet-save").onclick=function(){var v=$("sheet-client").value.trim();if(v&&!/^[0-9a-fA-F]{32}$/.test(v)){toast("Client ID no válido");return}if(v)store.setItem(LS.clientId,v);var b=$("sheet-bridge").value.trim();if(b)store.setItem(LS.bridge,b);$("sheet").classList.remove("open");showSpState();prepareLogin();pollBridge();toast("Ajustes guardados")};
