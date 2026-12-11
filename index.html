@@ -7,145 +7,220 @@
 <link rel="icon" href="data:,"/>
 <title>Hub del Cuarto</title>
 <style>
-:root{color-scheme:dark;--bg:#050505;--panel:#161616;--panel2:#1e1e1e;--line:#262626;--line2:#2e2e2e;--text:#f5f5f2;--muted:#a3a39e;--faint:#6b6b66;--gold:#e6c07a;--gold2:#c9a45c;--gold-bg:#3a2f1e;--blue:#38b6ff;--blue-bg:#0e2a3d;--green:#1db954;--red:#e5534b;--radius:18px}
+:root{color-scheme:dark;--bg:#050505;--panel:#161616;--line:#262626;--line2:#2e2e2e;--text:#f5f5f2;--muted:#a3a39e;--faint:#6b6b66;--gold:#e6c07a;--blue:#38b6ff;--green:#1db954;--red:#e5534b;--radius:18px}
 *{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;cursor:pointer;color:inherit}button,[role="button"]{min-height:44px}
-.hub{display:grid;grid-template-columns:1fr;min-height:100vh;position:relative;z-index:1}
-.left{padding:20px 22px 16px 24px;display:flex;flex-direction:column;gap:14px;min-width:0;max-width:760px;margin:0 auto;width:100%}
-.right{padding:18px 20px 18px 20px;display:none;flex-direction:column;gap:12px;background:rgba(10,10,10,.92);min-width:0;overflow-y:auto}
-body.panel-open .hub{grid-template-columns:minmax(0,1fr) 430px}
-body.panel-open .right{display:flex}
 #bg-cover{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;filter:blur(48px) brightness(.32) saturate(1.2);transform:scale(1.25);opacity:0;transition:opacity .6s;pointer-events:none}
-#panel-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:35}body.panel-open #panel-bg{display:none}
-.top-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}.top-bar .chip-btn{flex:1;min-height:44px}
-.clock-wrap{text-align:center;padding:2px 0 2px}
-#big-clock{font-size:clamp(72px,9vw,118px);font-weight:200;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-#big-date{font-size:clamp(18px,2vw,24px);font-weight:600;margin-top:10px;text-transform:capitalize}
-.card{background:rgba(22,22,22,.85);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
-.card[aria-label="Clima"]{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:14px 18px}
-.weather-top{display:flex;align-items:center;gap:12px;flex:1 1 230px}
-.w-icon{font-size:30px;line-height:1}.w-temp{font-size:46px;font-weight:200;line-height:1;letter-spacing:-.03em}
-.w-desc{font-size:16px;font-weight:650}.w-sub{display:none}
-.w-grid{display:flex;gap:18px;flex:1 1 210px;align-items:center}
-.w-grid .wi{font-size:17px}.w-grid strong{font-size:14px;white-space:nowrap}.w-grid div{min-width:0;display:flex;align-items:center;gap:6px}
-.w-upd{font-size:11px;color:var(--faint);margin-top:0;flex-basis:100%;text-align:right}
-/* Spotify */
-.sp-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}.sp-logo{width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:13px}.sp-head b{letter-spacing:.08em;font-size:13px;color:#c8c8c2}
-.sp-main{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-#album-art{width:110px;height:110px;border-radius:10px;object-fit:cover;background:#222;flex:0 0 auto}
+.hub{position:relative;z-index:1;height:100dvh;max-width:1280px;margin:0 auto;padding:18px 26px 16px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+body.relax .hub{filter:brightness(.62) saturate(.85)}
+.top{display:flex;gap:18px;flex:none;height:150px;align-items:stretch}
+.weather{flex:0 0 92px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:rgba(10,10,12,.45);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:10px 6px;overflow:hidden;backdrop-filter:blur(8px)}
+.witem{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.witem .w-icon{font-size:24px;line-height:1}
+.witem .v{font-size:15px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.witem .s{font-size:11px;color:var(--muted);line-height:1.15}
+.witem .wi{font-size:16px}
+.wsep{width:55%;height:1px;background:rgba(255,255,255,.12)}
+.clockbox{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+#big-clock{font-size:92px;font-weight:200;line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#big-date{font-size:20px;font-weight:600;margin-top:8px;text-transform:capitalize;color:#e8e8e3}
+.statusline{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.gear{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:rgba(20,20,20,.8);font-size:16px;align-self:center}
+.card{background:rgba(22,22,22,.88);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+#sp-player{display:flex;flex:1;min-height:0}
+.spotify{flex:1;min-height:0;display:flex;gap:20px;background:rgba(10,10,12,.55);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px 20px;overflow:hidden;backdrop-filter:blur(10px)}
+.now{flex:0 0 36%;display:flex;flex-direction:column;min-width:0}
+.trackrow{display:flex;gap:14px;align-items:center;min-width:0}
+#album-art{width:104px;height:104px;border-radius:10px;object-fit:cover;background:#222;flex:0 0 auto;box-shadow:0 14px 34px rgba(0,0,0,.55)}
 #album-art:not([src]){visibility:hidden}
-.sp-meta{flex:1;min-width:0}.sp-meta h2{margin:0;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-meta p{margin:3px 0 0;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-controls{display:flex;align-items:center;gap:6px;flex:1 1 100%;justify-content:center;margin-top:4px}
-.ctrl{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;font-size:18px}.ctrl:active{background:#262626}.ctrl.on{color:var(--green)}
-.ctrl.main{width:48px;height:48px;font-size:20px}
-.progress{height:5px;background:#2c2c2c;border-radius:99px;margin-top:16px;overflow:hidden;cursor:pointer}.progress i{display:block;height:100%;background:#e8e8e3;width:0%}
+.sp-meta{flex:1;min-width:0}.sp-meta h2{margin:0;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-meta p{margin:3px 0 0;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:5px;background:#2c2c2c;border-radius:99px;margin-top:auto;overflow:hidden;cursor:pointer}.progress i{display:block;height:100%;background:var(--green);width:0%}
 .times{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.sp-controls{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:12px}
+.ctrl{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;font-size:18px}.ctrl:active{background:#262626}.ctrl.on{color:var(--green)}
+.ctrl.main{width:52px;height:52px;font-size:20px;background:var(--green);color:#04150a;box-shadow:0 8px 26px rgba(30,215,96,.35)}
+.ctrl svg{width:22px;height:22px;fill:currentColor}.ctrl.main svg{width:26px;height:26px}
+.vol-row{display:flex;align-items:center;gap:10px;margin-top:12px}.vol-row input{flex:1}
+.right{flex:1;min-width:0;display:flex;flex-direction:column}
+.modebar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.modeseg{display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:3px}
+.modeseg button{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:650;padding:6px 16px;border-radius:999px;min-height:34px}
+.modeseg button.on{background:#fff;color:#000}
+.lyrics{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.lyrics p{margin:0;font-size:22px;font-weight:650;line-height:1.22;color:rgba(255,255,255,.34);transition:color .45s ease,transform .45s ease;transform-origin:left center}
+.lyrics p.near{color:rgba(255,255,255,.62)}
+.lyrics p.cur{color:#fff;transform:scale(1.03)}
+.bigcover{flex:1;min-height:0;overflow:hidden;display:none;align-items:center;justify-content:center}
+.bigcover img{height:100%;aspect-ratio:1/1;max-width:100%;object-fit:cover;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.right.showcover .lyrics{display:none}
+.right.showcover .bigcover{display:flex}
 .paused{display:none;background:#eee;color:#111;font-size:10px;font-weight:800;letter-spacing:.12em;padding:3px 9px;border-radius:99px}.paused.show{display:inline-block}
-.view-toggle{display:flex;gap:6px;margin-bottom:12px}.view-toggle button{background:#232323;border:1px solid var(--line2);border-radius:99px;padding:6px 16px;font-size:13px;min-height:36px}.view-toggle button.active{background:#3a3a3a;border-color:#555;color:#fff;font-weight:700}
-#sp-player[data-view="cover"] .lyrics{display:none}
-#sp-player[data-view="cover"] .sp-main{flex-direction:column;text-align:center}
-#sp-player[data-view="cover"] #album-art{width:220px;height:220px}
-#sp-player[data-view="cover"] .sp-meta{flex:0 0 auto;width:100%}
-#sp-player[data-view="lyrics"] #album-art{width:76px;height:76px}
-.lyrics{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.lyrics small{color:var(--faint);font-size:12.5px}.lyr-cur{font-size:16.5px;font-weight:650;margin-top:4px;line-height:1.35}.lyr-next{color:var(--muted);font-size:15px;margin-top:2px}
 .badge{display:inline-flex;align-items:center;gap:6px;border:1px solid #1e3a26;background:#0d1f13;color:#8fd9a6;border-radius:99px;padding:3px 8px;font-size:11px;opacity:.75}.badge i{width:6px;height:6px;border-radius:50%;background:var(--green);display:block}.badge.warn{border-color:#4a3d16;background:#221d0a;color:#e8c96a}.badge.warn i{background:#e8b93e}.badge.bad{border-color:#4a2320;background:#220f0d;color:#f0a8a2}.badge.bad i{background:var(--red)}
 .sp-setup input{width:100%;background:#0b0b0b;border:1px solid var(--line2);border-radius:10px;color:#fff;padding:12px;font-family:ui-monospace,monospace;font-size:13px}
 .btn-green{width:100%;background:var(--green);color:#04150a;border:0;border-radius:99px;padding:13px;font-weight:800;margin-top:10px}.btn-ghost{width:100%;background:transparent;border:1px solid var(--line2);border-radius:99px;padding:11px;color:var(--muted);margin-top:8px}
-/* Right */
-.r-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.r-head h1{font-size:15px;letter-spacing:.04em;margin:0;white-space:nowrap}.pill{border:1px solid var(--line2);background:#171717;border-radius:99px;padding:5px 10px;font-size:11.5px;color:var(--muted);white-space:nowrap}
-.dev-head{display:flex;gap:12px;align-items:flex-start}.dev-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 auto}.dev-icon.gold{color:var(--gold);filter:drop-shadow(0 0 12px rgba(230,192,122,.35))}.dev-icon.grey{color:#d6d6d0}.dev-icon.blue{color:var(--blue);filter:drop-shadow(0 0 12px rgba(56,182,255,.35))}
-.dev-head small{display:block;letter-spacing:.1em;color:var(--muted);font-size:12px;font-weight:700}.dev-head h2{margin:2px 0 0;font-size:20px}
-.switch{margin-left:auto;flex:0 0 auto;width:62px;height:36px;border-radius:99px;border:0;background:#333;position:relative;padding:0;transition:.2s}.switch::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.2s}.switch[aria-checked="true"]{background:#d8c49a}.switch[aria-checked="true"]::after{left:30px}.switch.blue[aria-checked="true"]{background:var(--blue)}.switch:disabled{opacity:.5}
-.slider-row{display:flex;align-items:center;gap:12px;margin-top:16px}.slider-row b{font-variant-numeric:tabular-nums;min-width:44px}
-input[type=range]{flex:1;accent-color:var(--gold);height:36px}input[type=range].blue{accent-color:var(--blue)}
-.btn-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}.chip-btn{background:#232323;border:1px solid var(--line2);border-radius:11px;padding:9px 4px;font-size:13.5px;font-weight:550;min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip-btn:active,.chip-btn.active{background:#333;border-color:#4a4a4a}.chip-btn:disabled{opacity:.45}
+.pills{display:flex;gap:14px;position:relative;flex:none}
+.pill{flex:1;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;font:inherit;color:var(--txt);background:rgba(12,12,14,.62);border:1px solid rgba(255,255,255,.11);border-radius:999px;padding:12px 18px;backdrop-filter:blur(10px)}
+.pill .ic svg{width:100%;height:100%}
+.witem svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vol-row svg{width:20px;height:20px;flex:none}
+.pill .ic{width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:26px}
+.pill-titles{flex:1;min-width:0}.pill-titles .nm{font-size:15px;font-weight:750;letter-spacing:.06em;display:block}.pill-titles .st{font-size:12.5px;font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill.luces .st{color:var(--gold)}.pill.ps4 .st{color:var(--blue)}.pill.relax .st{color:#c9a7ff}
+.pill.off .st{color:var(--muted)}.pill.off .ic{opacity:.4}
+.switch{margin-left:auto;flex:0 0 auto;width:62px;height:36px;border-radius:99px;border:0;background:#333;position:relative;padding:0;transition:.2s}.switch::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.2s}.switch[aria-checked="true"]{background:#d8c49a}.switch[aria-checked="true"]::after{left:30px}.switch.blue[aria-checked="true"]{background:var(--blue)}.switch.purple[aria-checked="true"]{background:#c9a7ff}
+#glow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s ease;background:radial-gradient(120% 90% at 50% 115%, var(--glowc,#ffc46b) 0%, transparent 55%)}.switch:disabled{opacity:.5}
+.menu{position:absolute;bottom:calc(100% + 10px);width:min(380px,92%);z-index:5;background:rgba(18,18,21,.96);border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:14px 16px;box-shadow:0 24px 60px rgba(0,0,0,.6);max-height:min(430px,62vh);overflow:auto;display:none;backdrop-filter:blur(14px)}
+.menu.open{display:block}
+#menuLuces{left:0} #menuPs4{right:0}
+.menu h3{margin:0 0 10px;font-size:14px;letter-spacing:.05em}
+.menu .row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.menu .row label{flex:0 0 52px;color:var(--muted);font-size:13px}
+.menu .row b{font-variant-numeric:tabular-nums;min-width:44px}
+input[type=range]{flex:1;accent-color:var(--gold);height:36px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.presets button,.mbtn{font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;color:var(--txt);background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:9px 14px;min-height:44px}
+.presets button.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.mbtn{width:100%;margin-top:8px;text-align:center}
+.mbtn.follow.on{background:var(--green);color:#000;border-color:var(--green)}
+.mbtn.danger{color:#ff8f8f}
+.menu .note{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+.color-row{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.color-row label{flex:0 0 52px;color:var(--muted);font-size:13px}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;min-height:34px;flex:none}
+.swatch.on{border-color:#fff}
+input[type=color]{width:42px;height:34px;border:0;background:none;padding:0;cursor:pointer;flex:none}
 .status-line{display:none;font-size:13px;margin-top:10px;line-height:1.45}.status-line.ok{color:#8fd9a6}.status-line.warn{color:#e8c96a}.status-line.mut{color:var(--muted)}.status-line a{color:#fff;text-decoration:underline}
-.state-chip{display:inline-block;border:1px solid #2a4a63;background:#10222f;color:#9fd6f5;border-radius:99px;padding:6px 12px;font-size:13px;margin-top:10px}
-.mini-grid{display:grid;grid-template-columns:1fr;gap:12px}.mini-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:64px;text-align:left;width:100%}.mini-card b{font-size:14px;white-space:nowrap}.mini-card span{display:block;color:var(--muted);font-size:12px;margin-top:2px}.mini-card:disabled{opacity:.75}
-.gear{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:rgba(20,20,20,.8);font-size:16px}
+.state-chip{display:inline-block;border:1px solid #2a4a63;background:#10222f;color:#9fd6f5;border-radius:99px;padding:6px 12px;font-size:13px}
 #sheet{position:fixed;inset:0;display:none;z-index:30}#sheet.open{display:block}#sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.7)}#sheet-panel{position:absolute;left:0;right:0;bottom:0;background:#161616;border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:22px;max-height:88vh;overflow:auto}#sheet-panel label{display:block;font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:700;margin:16px 0 6px}#sheet-panel input{width:100%;background:#0b0b0b;border:1px solid var(--line2);border-radius:10px;color:#fff;padding:12px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#242424;border:1px solid var(--line2);border-radius:99px;padding:11px 18px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:820px){.hub{grid-template-columns:1fr}.left{border-right:0;padding:14px 14px;gap:10px;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start}.top-bar,.clock-wrap{grid-column:1/-1}.card[aria-label="Clima"]{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}.card[aria-label="Clima"] .weather-top{flex-wrap:wrap;gap:6px}.card[aria-label="Clima"] .w-grid{flex-direction:column;align-items:flex-start;gap:8px}.card[aria-label="Clima"] .w-upd{flex-basis:auto;text-align:left}.right{padding:18px 16px 28px;overflow:visible}#big-clock{font-size:64px}#big-date{font-size:17px}.card{padding:14px 16px}.mini-grid{grid-template-columns:1fr}.btn-row{grid-template-columns:1fr 1fr 1fr}body.panel-open .hub{grid-template-columns:1fr}body.panel-open .right{position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);z-index:40;box-shadow:-12px 0 32px rgba(0,0,0,.55)}body.panel-open #panel-bg{display:block}#sp-player[data-view="cover"] #album-art{width:180px;height:180px}.lyr-cur{font-size:15px}.lyr-next{font-size:14px}}
-@media(max-width:480px){.btn-row{grid-template-columns:1fr}.w-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){
+.hub{padding:14px 14px 16px;gap:12px}
+.top{height:168px;gap:12px}
+#big-clock{font-size:60px}#big-date{font-size:16px}
+.weather{flex-basis:76px}
+.spotify{flex-direction:column;gap:10px;padding:14px 16px}
+.now{flex:none}
+#album-art{width:88px;height:88px}
+.sp-controls{margin-top:10px}
+.lyrics{gap:6px}.lyrics p{font-size:17px}
+.bigcover img{height:100%}
+.pills{flex-direction:column;gap:10px}
+.pill{padding:12px 16px}
+.menu{width:100%;max-height:52vh}
+.modeseg button{font-size:12.5px}
+}
 </style>
 </head>
 <body>
 <div id="bg-cover"></div>
+<div id="glow"></div>
 <div class="hub">
-  <!-- IZQUIERDA -->
-  <div class="left">
-    <div class="top-bar"><button class="chip-btn" id="btn-panel">Control del cuarto</button><button class="gear" id="btn-gear2" aria-label="Ajustes">⚙</button></div>
-    <div class="clock-wrap"><div id="big-clock">--:--</div><div id="big-date">—</div></div>
-
-    <section class="card" aria-label="Clima">
-      <div class="weather-top"><div class="w-icon" id="w-icon">·</div><div class="w-temp" id="w-temp">—°</div><div><div class="w-desc" id="w-desc">Cargando clima…</div><div class="w-sub" id="w-sub">Tenango del Valle · Open-Meteo</div></div></div>
-      <div class="w-grid"><div><span class="wi">💧</span><strong id="w-hum">—</strong></div><div><span class="wi">🌬️</span><strong id="w-wind">—</strong></div><div><span class="wi">📍</span><strong>Tenango</strong></div></div>
-      <div class="w-upd" id="w-upd">Actualizando…</div>
+  <div class="top">
+    <section class="weather" aria-label="Clima">
+      <div class="witem"><div class="w-icon" id="w-icon">·</div><div class="v" id="w-temp">—°</div><div class="s" id="w-desc">Cargando…</div></div>
+      <div class="wsep"></div>
+      <div class="witem"><svg viewBox="0 0 24 24"><path d="M12 3.5c3.2 4.1 5.5 7.3 5.5 10.3a5.5 5.5 0 1 1-11 0C6.5 10.8 8.8 7.6 12 3.5Z"/></svg><div class="v" id="w-hum">—</div></div>
+      <div class="wsep"></div>
+      <div class="witem"><svg viewBox="0 0 24 24"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M2 12.5h13.5a2.5 2.5 0 1 1-2.4 3.2M3 17h6"/></svg><div class="v" id="w-wind">—</div><div class="s">km/h</div></div>
+      <div class="wsep"></div>
+      <div class="witem"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.4" r="2.3"/></svg><div class="s">Tenango</div></div>
+      <span id="w-upd" style="display:none"></span>
     </section>
+    <div class="clockbox">
+      <div id="big-clock">--:--</div>
+      <div id="big-date">—</div>
+      <div class="statusline"><span class="badge warn" id="conn-badge"><i></i><span id="conn-text">Spotify: conectando…</span></span><span class="paused" id="paused-badge">EN PAUSA</span></div>
+    </div>
+    <button class="gear" id="btn-gear" aria-label="Ajustes">⚙</button>
+  </div>
 
-    <section class="card" aria-label="Spotify">
-      <div class="sp-head"><span class="sp-logo">♫</span><b>SPOTIFY</b><span class="paused" id="paused-badge" style="margin-left:auto">EN PAUSA</span></div>
+  <section class="spotify" aria-label="Spotify">
+    <div id="sp-setup" class="sp-setup" hidden>
+      <p style="color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 10px">Falta tu Client ID de Spotify. Es el mismo del cuadro actual: pégalo una vez y queda guardado en esta tablet.</p>
+      <input id="client-input" placeholder="Client ID (32 caracteres)" autocomplete="off" spellcheck="false"/>
+      <button class="btn-green" id="btn-save-client">Guardar y continuar</button>
+      <p style="color:var(--faint);font-size:12.5px;line-height:1.5">Redirect URI de esta página: <span id="redir-setup" style="word-break:break-all"></span></p>
+    </div>
 
-      <div id="sp-setup" class="sp-setup" hidden>
-        <p style="color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 10px">Falta tu Client ID de Spotify. Es el mismo del cuadro actual: pégalo una vez y queda guardado en esta tablet.</p>
-        <input id="client-input" placeholder="Client ID (32 caracteres)" autocomplete="off" spellcheck="false"/>
-        <button class="btn-green" id="btn-save-client">Guardar y continuar</button>
-        <p style="color:var(--faint);font-size:12.5px;line-height:1.5">Redirect URI de esta página: <span id="redir-setup" style="word-break:break-all"></span></p>
-      </div>
+    <div id="sp-auth" hidden>
+      <p style="color:var(--muted);font-size:14.5px;line-height:1.55;margin:0">Conecta Spotify para ver y controlar lo que suena, igual que en tu cuadro.</p>
+      <div id="auth-err" style="color:#f0a8a2;font-size:13.5px;margin-top:8px"></div>
+      <button class="btn-green" id="btn-login">Conectar con Spotify</button>
+      <button class="btn-ghost" id="btn-other-client">Usar otro Client ID</button>
+    </div>
 
-      <div id="sp-auth" hidden>
-        <p style="color:var(--muted);font-size:14.5px;line-height:1.55;margin:0">Conecta Spotify para ver y controlar lo que suena, igual que en tu cuadro.</p>
-        <div id="auth-err" style="color:#f0a8a2;font-size:13.5px;margin-top:8px"></div>
-        <button class="btn-green" id="btn-login">Conectar con Spotify</button>
-        <button class="btn-ghost" id="btn-other-client">Usar otro Client ID</button>
-      </div>
-
-      <div id="sp-player" data-view="cover">
-        <div class="view-toggle"><button id="btn-view-cover" class="active" type="button">Portada</button><button id="btn-view-lyrics" type="button">Letra</button></div>
-        <div class="sp-main">
+    <div id="sp-player" data-view="lyrics" style="display:flex;flex:1;min-height:0">
+      <div class="now">
+        <div class="trackrow">
           <img id="album-art" alt=""/>
           <div class="sp-meta"><h2 id="track-name">Nada sonando</h2><p id="track-artist">Pon música en Spotify</p><p id="track-album" style="font-size:13px"></p></div>
-          <div class="sp-controls">
-            <button class="ctrl" id="btn-shuffle" aria-label="Aleatorio" title="Aleatorio">⇄</button>
-            <button class="ctrl" id="btn-prev" aria-label="Anterior">⏮</button>
-            <button class="ctrl main" id="btn-play" aria-label="Reproducir o pausar">▶</button>
-            <button class="ctrl" id="btn-next" aria-label="Siguiente">⏭</button>
-            <button class="ctrl" id="btn-repeat" aria-label="Repetir" title="Repetir">↻</button>
-          </div>
         </div>
         <div class="progress" id="progress-bar"><i id="progress-fill"></i></div>
         <div class="times"><span id="t-elapsed">0:00</span><span id="t-total">0:00</span></div>
-        <div class="lyrics"><small>Letras en vivo</small><div class="lyr-cur" id="lyr-cur">—</div><div class="lyr-next" id="lyr-next"></div><div style="font-size:11px;color:var(--faint);margin-top:6px" id="lyr-src"></div></div>
+        <div class="sp-controls">
+          <button class="ctrl" id="btn-shuffle" aria-label="Aleatorio" title="Aleatorio"><svg viewBox="0 0 24 24"><path d="M4 5h3.2c4.8 0 5.4 9 10.3 9H20v-2.4l4 3.4-4 3.4v-2.4h-2.5c-2.2 0-3.7-1-4.9-2.4M4 19h3.2c1.9 0 3.1-1.4 4.2-3.2M12.6 10.4C13.7 8.6 14.9 7 17.5 7H20V4.6l4 3.4-4 3.4V9h-2.5c-1.6 0-2.6.7-3.4 1.8"/></svg></button>
+          <button class="ctrl" id="btn-prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2.4v14H6zM19 5.5v13L9.5 12z"/></svg></button>
+          <button class="ctrl main" id="btn-play" aria-label="Reproducir o pausar"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+          <button class="ctrl" id="btn-next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M15.6 5H18v14h-2.4zM5 5.5v13L14.5 12z"/></svg></button>
+          <button class="ctrl" id="btn-repeat" aria-label="Repetir" title="Repetir"><svg viewBox="0 0 24 24"><path d="M17 3.5 21 7l-4 3.5V8H8a3 3 0 0 0-3 3v1H3v-1a5 5 0 0 1 5-5h9zM7 20.5 3 17l4-3.5V16h9a3 3 0 0 0 3-3v-1h2v1a5 5 0 0 1-5 5H7z"/></svg></button>
+        </div>
+        <div class="vol-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/></svg><input type="range" id="vol-range" min="0" max="100" value="80" aria-label="Volumen"/></div>
       </div>
-      <div style="margin-top:8px"><span class="badge warn" id="conn-badge"><i></i><span id="conn-text">Spotify: conectando…</span></span></div>
-    </section>
-  </div>
-
-  <!-- DERECHA -->
-  <div id="panel-bg"></div>
-  <div class="right">
-    <div class="r-head"><h1>CONTROL DE HABITACIÓN</h1><span style="display:flex;gap:8px;align-items:center"><span class="pill" id="active-count">0 dispositivos activos</span><button class="gear" id="btn-close-panel" aria-label="Cerrar control">✕</button><button class="gear" id="btn-gear" aria-label="Ajustes">⚙</button></span></div>
-
-    <section class="card" id="card-luces">
-      <div class="dev-head"><div class="dev-icon gold">💡</div><div><small>LUCES</small><h2>Luces</h2></div><button class="switch" id="sw-luz" role="switch" aria-checked="false" aria-label="Encender luces"></button></div>
-      <div class="slider-row"><span>☀</span><b id="luz-pct">75%</b><input type="range" id="luz-range" min="0" max="100" value="75" aria-label="Brillo"/></div>
-      <div class="btn-row"><button class="chip-btn" data-preset="calida">Cálida</button><button class="chip-btn" data-preset="lectura">Lectura</button><button class="chip-btn" data-preset="noche">Noche</button></div>
-      <div class="status-line mut" id="luz-status">Comprobando puente…</div>
-    </section>
-
-    <section class="card" id="card-ps4" style="border-color:#1d3347;background:linear-gradient(180deg,#121a22,#161616)">
-      <div class="dev-head"><div class="dev-icon blue">🎮</div><div><small>PLAYSTATION 4</small><h2>PS4</h2></div><button class="switch blue" id="sw-ps4" role="switch" aria-checked="false" aria-label="Encender PS4"></button></div>
-      <div><span class="state-chip" id="ps4-chip">Estado desconocido</span></div>
-      <div class="btn-row" style="grid-template-columns:1fr 1fr"><button class="chip-btn" id="ps4-off">Apagar</button><button class="chip-btn" id="ps4-suspend">Suspender</button></div>
-      <div class="status-line mut" id="ps4-status">Esperando al puente…</div>
-    </section>
-
-    <div class="mini-grid">
-      <button class="mini-card" id="btn-relax"><b>🌙 Modo Relax</b><span>Luces cálidas 15% · música sonando</span></button>
+      <div class="right" id="right">
+        <div class="modebar"><div class="modeseg"><button id="btn-view-cover" type="button">Portada</button><button id="btn-view-lyrics" class="on" type="button">Letra</button></div></div>
+        <div class="lyrics" id="lyrics"><p class="cur">—</p></div>
+        <div class="bigcover"><img id="album-art-big" alt=""/></div>
+        <div style="font-size:11px;color:var(--faint);margin-top:6px" id="lyr-src"></div>
+      </div>
     </div>
-    <div class="status-line mut" id="relax-status"></div>
+  </section>
+
+  <div class="pills">
+    <div class="menu" id="menuLuces">
+      <h3>LUCES DEL CUARTO</h3>
+      <div class="row"><label>Brillo</label><input type="range" id="luz-range" min="0" max="100" value="75" aria-label="Brillo"/><b id="luz-pct">75%</b></div>
+      <div class="presets"><button type="button" data-preset="calida">Cálida</button><button type="button" data-preset="lectura">Lectura</button><button type="button" data-preset="noche">Noche</button></div>
+      <div class="color-row"><label>Color</label>
+        <button type="button" class="swatch on" data-c="#ffc46b" style="background:#ffc46b" aria-label="Ámbar"></button>
+        <button type="button" class="swatch" data-c="#ff3b30" style="background:#ff3b30" aria-label="Rojo"></button>
+        <button type="button" class="swatch" data-c="#ff9500" style="background:#ff9500" aria-label="Naranja"></button>
+        <button type="button" class="swatch" data-c="#34c759" style="background:#34c759" aria-label="Verde"></button>
+        <button type="button" class="swatch" data-c="#0a84ff" style="background:#0a84ff" aria-label="Azul"></button>
+        <button type="button" class="swatch" data-c="#bf5af2" style="background:#bf5af2" aria-label="Morado"></button>
+        <button type="button" class="swatch" data-c="#ff375f" style="background:#ff375f" aria-label="Rosa"></button>
+        <button type="button" class="swatch" data-c="#ffffff" style="background:#ffffff" aria-label="Blanco"></button>
+        <input type="color" id="luz-color" value="#ffc46b" aria-label="Color personalizado"/>
+      </div>
+      <button class="mbtn follow" id="btn-auto" type="button">Seguir a Spotify</button>
+      <p class="note">El color que elijas deja de seguir la portada hasta que toques “Seguir a Spotify”.</p>
+      <div class="status-line mut" id="luz-status">Comprobando puente…</div>
+    </div>
+
+    <div class="menu" id="menuPs4">
+      <h3>PS4</h3>
+      <div><span class="state-chip" id="ps4-chip">Estado desconocido</span></div>
+      <button class="mbtn" id="ps4-suspend" type="button">Suspender</button>
+      <button class="mbtn danger" id="ps4-off" type="button">Apagar</button>
+      <div class="status-line mut" id="ps4-status">Esperando al puente…</div>
+    </div>
+
+    <button class="pill luces off" id="pillLuces" type="button">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="#ffc46b"><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2ZM9.5 18.5h5v1.2a2.3 2.3 0 0 1-5 0z"/></svg></span><span class="pill-titles"><span class="nm">LUCES</span><span class="st" id="luz-state">Apagado</span></span>
+      <span class="switch" id="sw-luz" role="switch" aria-checked="false" aria-label="Encender luces"></span>
+    </button>
+
+    <button class="pill relax off" id="pillRelax" type="button">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="#c9a7ff"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 1 0 11 11Z"/></svg></span><span class="pill-titles"><span class="nm">RELAX</span><span class="st" id="relax-state">Apagado</span></span>
+      <span class="switch purple" id="swRelax" role="switch" aria-checked="false" aria-label="Modo relax"></span>
+    </button>
+
+    <button class="pill ps4 off" id="pillPs4" type="button">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="#5db9ff"><path d="M7.5 7h9A5.5 5.5 0 0 1 22 12.5c0 2.9-2.2 5-4.8 5-1.3 0-2.4-.6-3.2-1.5H10c-.8.9-1.9 1.5-3.2 1.5C4.2 17.5 2 15.4 2 12.5A5.5 5.5 0 0 1 7.5 7Zm-.8 3v2H4.7v1.6h2v2h1.6v-2h2V12h-2V10H6.7Zm9.6.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm2.6 2.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/></svg></span><span class="pill-titles"><span class="nm">PS4</span><span class="st" id="ps4-state">Apagado</span></span>
+      <span class="switch blue" id="sw-ps4" role="switch" aria-checked="false" aria-label="Encender PS4"></span>
+    </button>
   </div>
+  <div class="status-line mut" id="relax-status"></div>
 </div>
 
 <div id="sheet"><div id="sheet-bg"></div><div id="sheet-panel">
@@ -153,6 +228,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:36px}input[type=range].
   <label for="sheet-client">CLIENT ID DE SPOTIFY</label><input id="sheet-client" autocomplete="off" spellcheck="false"/>
   <label for="sheet-bridge">URL DEL PUENTE (ESP32)</label><input id="sheet-bridge" autocomplete="off" spellcheck="false" placeholder="https://192.168.100.2/"/>
   <label>ESTADO DEL PUENTE</label><p id="sheet-bridge-status" style="color:var(--muted);font-size:13px;line-height:1.55;margin:0">Comprobando…</p>
+  <p id="active-count" style="color:var(--muted);font-size:13px;margin:6px 0 0">0 dispositivos activos</p>
   <p style="margin:6px 0 0"><a id="sheet-bridge-link" href="https://192.168.100.2/" target="_blank" rel="noopener" style="color:#fff;font-size:13px">Abrir el puente una vez para aceptar el certificado</a></p>
   <p style="color:var(--faint);font-size:12px;line-height:1.55">El puente es el ESP32, ya no la laptop. Si marca “sin conexión”, abre ese enlace, acepta el certificado autofirmado y vuelve aquí. Redirect URI: <span id="redir-sheet" style="word-break:break-all"></span></p>
   <button class="btn-green" id="btn-sheet-save">Guardar ajustes</button>
@@ -178,7 +254,7 @@ function tick(){var n=new Date();$("big-clock").textContent=pad2(n.getHours())+"
 tick();setInterval(tick,1000);
 /* clima Tenango del Valle fijo, Open-Meteo */
 var WMO={0:["Despejado","☀️"],1:["Mayormente despejado","🌤"],2:["Parcialmente nublado","⛅"],3:["Nublado","☁️"],45:["Niebla","🌫"],48:["Niebla","🌫"],51:["Llovizna","🌦"],53:["Llovizna","🌦"],55:["Llovizna","🌦"],61:["Lluvia ligera","🌧"],63:["Lluvia","🌧"],65:["Lluvia fuerte","🌧"],71:["Nieve","🌨"],73:["Nieve","🌨"],75:["Nieve","🌨"],80:["Chubascos","🌦"],81:["Chubascos","🌦"],82:["Chubascos","🌦"],95:["Tormenta","⛈"]};
-function showWeather(d,t,guardado){var c=d.current;if(!c)return false;var info=WMO[c.weather_code]||["Clima","·"];$("w-icon").textContent=info[1];$("w-temp").textContent=Math.round(c.temperature_2m)+"°";$("w-desc").textContent=info[0];$("w-sub").textContent="Sensación térmica "+Math.round(c.apparent_temperature)+"° · Hoy: máx "+Math.round(d.daily.temperature_2m_max[0])+"° – mín "+Math.round(d.daily.temperature_2m_min[0])+"°";$("w-hum").textContent=Math.round(c.relative_humidity_2m)+" %";$("w-wind").textContent=Math.round(c.wind_speed_10m)+" km/h";$("w-upd").textContent="Actualizado "+pad2(t.getHours())+":"+pad2(t.getMinutes())+" · Open-Meteo"+(guardado?" (guardado)":"");return true}
+function showWeather(d,t,guardado){var c=d.current;if(!c)return false;var info=WMO[c.weather_code]||["Clima","·"];$("w-icon").textContent=info[1];$("w-temp").textContent=Math.round(c.temperature_2m)+"°";$("w-desc").textContent=info[0];$("w-hum").textContent=Math.round(c.relative_humidity_2m)+" %";$("w-wind").textContent=Math.round(c.wind_speed_10m)+" km/h";$("w-upd").textContent="Actualizado "+pad2(t.getHours())+":"+pad2(t.getMinutes())+" · Open-Meteo"+(guardado?" (guardado)":"");return true}
 function loadWeather(){var q=new URLSearchParams({latitude:"19.1086",longitude:"-99.5978",current:"temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",daily:"temperature_2m_max,temperature_2m_min",timezone:"auto",forecast_days:"1"});fetch("https://api.open-meteo.com/v1/forecast?"+q).then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error("openmeteo");if(showWeather(d,new Date(),false)){try{store.setItem("hub_weather",JSON.stringify({d:d,t:Date.now()}))}catch(e){}}}).catch(function(){var g=null;try{g=JSON.parse(store.getItem("hub_weather")||"null")}catch(e){}if(g&&g.d&&showWeather(g.d,new Date(g.t),true))return;$("w-desc").textContent="Clima no disponible";$("w-upd").textContent="Sin datos por ahora, se reintenta solo."})}
 loadWeather();setInterval(loadWeather,600000);
 /* ---------- Spotify PKCE (mismo flujo del cuadro) ---------- */
@@ -205,18 +281,20 @@ function posMs(){if(!current)return 0;var p=current.progress+(current.playing?Da
 function renderProgress(){if(!current||!current.duration)return;$("progress-fill").style.width=(posMs()/current.duration*100)+"%";$("t-elapsed").textContent=fmt(posMs());$("t-total").textContent=fmt(current.duration);updateLyr()}
 setInterval(renderProgress,500);
 function parseLRC(t){var out=[],re=/\[(\d+):(\d{2}(?:\.\d+)?)\]/g;String(t||"").split(/\r?\n/).forEach(function(line){var ms=[],m,last=0;re.lastIndex=0;while((m=re.exec(line))){ms.push((+m[1]*60+parseFloat(m[2]))*1000);last=re.lastIndex}var txt=line.slice(last).trim();ms.forEach(function(x){out.push({time:x,text:txt})})});out.sort(function(a,b){return a.time-b.time});return out}
-function loadLyrics(meta){if(lyricsCache[meta.id]){lyricsLines=lyricsCache[meta.id];return}lyricsLines=null;$("lyr-cur").textContent="Buscando letra…";$("lyr-next").textContent="";var q=new URLSearchParams({track_name:meta.name,artist_name:meta.artist,album_name:meta.album||"",duration:String(meta.dur)});fetch("https://lrclib.net/api/get?"+q).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.syncedLyrics){lyricsLines=parseLRC(d.syncedLyrics);lyricsCache[meta.id]=lyricsLines;$("lyr-src").textContent="Letra sincronizada · LRCLIB"}else if(d&&d.plainLyrics){$("lyr-cur").textContent=d.plainLyrics.split("\n")[0]||"—";$("lyr-src").textContent="Letra · LRCLIB"}else{$("lyr-cur").textContent="Sin letra disponible";$("lyr-src").textContent=""}}).catch(function(){$("lyr-cur").textContent="Sin letra por ahora"})}
-function updateLyr(){if(!lyricsLines||!current)return;var p=posMs(),idx=-1;for(var i=0;i<lyricsLines.length;i++){if(lyricsLines[i].time<=p)idx=i;else break}if(idx===activeLyr)return;activeLyr=idx;if(idx>=0){$("lyr-cur").textContent=lyricsLines[idx].text||"···";$("lyr-next").textContent=lyricsLines[idx+1]?lyricsLines[idx+1].text+"…":""}}
+function showLyricLine(t,cls){$("lyrics").innerHTML="<p class=\""+(cls||"cur")+"\">"+t+"</p>"}
+function loadLyrics(meta){if(lyricsCache[meta.id]){lyricsLines=lyricsCache[meta.id];return}lyricsLines=null;showLyricLine("Buscando letra…");var q=new URLSearchParams({track_name:meta.name,artist_name:meta.artist,album_name:meta.album||"",duration:String(meta.dur)});fetch("https://lrclib.net/api/get?"+q).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.syncedLyrics){lyricsLines=parseLRC(d.syncedLyrics);lyricsCache[meta.id]=lyricsLines;$("lyr-src").textContent="Letra sincronizada · LRCLIB"}else if(d&&d.plainLyrics){showLyricLine((d.plainLyrics.split("\n")[0]||"—"));$("lyr-src").textContent="Letra · LRCLIB"}else{showLyricLine("Sin letra disponible");$("lyr-src").textContent=""}}).catch(function(){showLyricLine("Sin letra por ahora")})}
+function updateLyr(){if(!lyricsLines||!current)return;var p=posMs(),idx=-1;for(var i=0;i<lyricsLines.length;i++){if(lyricsLines[i].time<=p)idx=i;else break}if(idx===activeLyr)return;activeLyr=idx;var h="";for(var k=idx-2;k<=idx+2;k++){if(k<0||k>=lyricsLines.length){h+="<p>&nbsp;</p>"}else{var c=k===idx?"cur":(Math.abs(k-idx)===1?"near":"");h+="<p class=\""+c+"\">"+(lyricsLines[k].text||"···")+"</p>"}}$("lyrics").innerHTML=h}
 function api(path,method){return getToken().then(function(t){return fetch("https://api.spotify.com/v1"+path,{method:method||"GET",headers:{"Authorization":"Bearer "+t}})})}
-function renderTrack(d){var it=d&&d.item;if(!it){current=null;$("album-art").removeAttribute("src");$("bg-cover").style.opacity="0";$("track-name").textContent="Nada sonando";$("track-artist").textContent="Pon música en Spotify";$("paused-badge").classList.remove("show");return}var isNew=!current||current.id!==it.id;if(isNew){var img=(it.album&&it.album.images&&it.album.images[0])?it.album.images[0].url:"";if(img){$("album-art").src=img;$("bg-cover").style.backgroundImage="url("+img+")";$("bg-cover").style.opacity="1";}$("track-name").textContent=it.name;$("track-artist").textContent=(it.artists||[]).map(function(a){return a.name}).join(", ");$("track-album").textContent=it.album?it.album.name:"";activeLyr=-1;loadLyrics({id:it.id,name:it.name,artist:it.artists&&it.artists[0]?it.artists[0].name:"",album:it.album?it.album.name:"",dur:Math.round((it.duration_ms||0)/1000)})}current={id:it.id,progress:d.progress_ms||0,at:Date.now(),duration:it.duration_ms||0,playing:!!d.is_playing};$("btn-play").textContent=d.is_playing?"⏸":"▶";$("paused-badge").classList.toggle("show",!d.is_playing);if(d.shuffle_state!==undefined)$("btn-shuffle").classList.toggle("on",!!d.shuffle_state);if(d.repeat_state)$("btn-repeat").classList.toggle("on",d.repeat_state!=="off");renderProgress()}
-var polling=false;
-function poll(){if(polling||!store.getItem(LS.refresh))return;polling=true;getToken().then(function(t){return fetch("https://api.spotify.com/v1/me/player",{headers:{"Authorization":"Bearer "+t}})}).then(function(r){if(r.status===204){current=null;setConn("ok");polling=false;return null}if(!r.ok)throw new Error("sp"+r.status);return r.json()}).then(function(d){polling=false;if(d){setConn("ok");renderTrack(d)}}).catch(function(e){polling=false;if(e&&e.isAuth){setConn("bad")}else setConn("warn")})}
+function renderTrack(d){var it=d&&d.item;if(!it){current=null;$("album-art").removeAttribute("src");$("album-art-big").removeAttribute("src");$("bg-cover").style.opacity="0";$("track-name").textContent="Nada sonando";$("track-artist").textContent="Pon música en Spotify";$("paused-badge").classList.remove("show");return}var isNew=!current||current.id!==it.id;if(isNew){var img=(it.album&&it.album.images&&it.album.images[0])?it.album.images[0].url:"";if(img){$("album-art").src=img;$("album-art-big").src=img;$("bg-cover").style.backgroundImage="url("+img+")";$("bg-cover").style.opacity="1";}$("track-name").textContent=it.name;var _w=it.name.split(/\s+/).length;$("track-name").style.fontSize=(_w>3?16:_w>2?17.5:19)+"px";$("track-artist").textContent=(it.artists||[]).map(function(a){return a.name}).join(", ");$("track-album").textContent=it.album?it.album.name:"";activeLyr=-1;loadLyrics({id:it.id,name:it.name,artist:it.artists&&it.artists[0]?it.artists[0].name:"",album:it.album?it.album.name:"",dur:Math.round((it.duration_ms||0)/1000)})}current={id:it.id,progress:d.progress_ms||0,at:Date.now(),duration:it.duration_ms||0,playing:!!d.is_playing};$("btn-play").innerHTML=d.is_playing?'<svg viewBox="0 0 24 24"><path d="M7 4.5h3.6v15H7zM13.4 4.5H17v15h-3.6z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';$("paused-badge").classList.toggle("show",!d.is_playing);if(d.shuffle_state!==undefined)$("btn-shuffle").classList.toggle("on",!!d.shuffle_state);if(d.repeat_state){repeatState=d.repeat_state;$("btn-repeat").classList.toggle("on",d.repeat_state!=="off")}renderProgress()}
+var polling=false,spotifyBlockedUntil=0;
+function poll(){if(polling||!store.getItem(LS.refresh))return;if(Date.now()<spotifyBlockedUntil)return;polling=true;getToken().then(function(t){return fetch("https://api.spotify.com/v1/me/player",{headers:{"Authorization":"Bearer "+t}})}).then(function(r){if(r.status===429){var ra=parseInt(r.headers.get("Retry-After")||"60",10);spotifyBlockedUntil=Date.now()+Math.min(isNaN(ra)?60:ra,3600)*1000;setConn("warn","Spotify: pausa por límite, se reintenta solo");polling=false;return null}if(r.status===204){renderTrack(null);setConn("ok");polling=false;return null}if(!r.ok)throw new Error("sp"+r.status);return r.json()}).then(function(d){polling=false;if(d){setConn("ok");renderTrack(d)}}).catch(function(e){polling=false;if(e&&e.isAuth){setConn("bad")}else setConn("warn")})}
 setInterval(poll,30000); // cada 30 s, no 5 s: con 5 s se quemaba la cuota de Spotify (QUOTA_EXCEEDED)
 $("btn-play").onclick=function(){if(!current)return;api(current.playing?"/me/player/pause":"/me/player/play","PUT").then(function(){setTimeout(poll,600)}).catch(function(){toast("Spotify no respondió")})};
 $("btn-next").onclick=function(){api("/me/player/next","POST").then(function(){setTimeout(poll,700)})};
 $("btn-prev").onclick=function(){api("/me/player/previous","POST").then(function(){setTimeout(poll,700)})};
 $("btn-shuffle").onclick=function(){var on=!$("btn-shuffle").classList.contains("on");api("/me/player/shuffle?state="+on,"PUT").then(function(){setTimeout(poll,600)})};
-$("btn-repeat").onclick=function(){var states=["off","context","track"],cur=$("btn-repeat").classList.contains("on")?"context":"off",nx=states[(states.indexOf(cur)+1)%3];api("/me/player/repeat?state="+nx,"PUT").then(function(){setTimeout(poll,600)})};
+var repeatState="off";
+$("btn-repeat").onclick=function(){var states=["off","context","track"],nx=states[(states.indexOf(repeatState)+1)%3];api("/me/player/repeat?state="+nx,"PUT").then(function(){repeatState=nx;$("btn-repeat").classList.toggle("on",nx!=="off");setTimeout(poll,600)})};
 $("progress-bar").onclick=function(e){if(!current||!current.duration)return;var r=this.getBoundingClientRect(),pct=(e.clientX-r.left)/r.width;getToken().then(function(t){return fetch("https://api.spotify.com/v1/me/player/seek?position_ms="+Math.floor(pct*current.duration),{method:"PUT",headers:{"Authorization":"Bearer "+t}})}).then(function(){setTimeout(poll,500)})};
 /* ---------- Puente local ---------- */
 function bridgeBase(){return (store.getItem(LS.bridge)||"https://192.168.100.2").replace(/\/+$/,"")}
@@ -228,32 +306,44 @@ function bPost(path,body){return bFetch(path,{method:"POST",headers:{"Content-Ty
 function isNotConfigured(e){var s=String((e&&e.message)||"").toLowerCase();return s.indexOf("configur")>=0||s.indexOf("not configured")>=0||(e&&e.status===501)}
 function setLuzStatus(html,cls){$("luz-status").className="status-line "+(cls||"mut");$("luz-status").innerHTML=html;setSheetBridge(String(html).replace(/<[^>]+>/g,""))}
 function setPs4Status(t,cls){$("ps4-status").className="status-line "+(cls||"mut");$("ps4-status").textContent=t;setSheetBridge(t)}
-function bridgeDown(){bridgeOnline=false;confirmed={luz:false,ps4:false};updateCount();$("sw-luz").setAttribute("aria-checked","false");$("sw-ps4").setAttribute("aria-checked","false");$("ps4-chip").textContent="Sin conexión";setLuzStatus('Puente sin conexión. Abre <a href="'+bridgeBase()+'" target="_blank" rel="noopener">'+bridgeBase()+'</a> una vez en el navegador y acepta el certificado, luego vuelve aquí.',"warn");setPs4Status("Puente sin conexión","warn")}
-function applyLuz(on){confirmed.luz=on;$("sw-luz").setAttribute("aria-checked",on?"true":"false");setLuzStatus(on?"Tira LED encendida · vía ESP32":"Tira LED apagada","ok")}
-function pollBridge(){bFetch("/hub-status").then(function(r){if(!r.ok)throw new Error("st");return r.json()}).then(function(s){bridgeOnline=true;setSheetBridge("Puente conectado: "+bridgeBase());var luzOn=(typeof s.stripOn==="boolean")?s.stripOn:null;return bFetch("/ps4/status").then(function(r){return r.json().catch(function(){return{}})}).catch(function(){return{}}).then(function(ps){if(typeof ps.on==="boolean"){confirmed.ps4=ps.on;$("ps4-chip").textContent=ps.on?"Encendido · PS4":"Apagado";setPs4Status(ps.on?"PS4 confirmado por el puente":"PS4 apagado","ok")}if(luzOn===null){return bFetch("/status").then(function(r){return r.json()}).then(function(st){applyLuz(!!st.lastColor);updateCount()}).catch(function(){applyLuz(confirmed.luz);updateCount()})}applyLuz(luzOn);updateCount()})}).catch(function(){bridgeDown()})}
+function setPs4State(t,on){$("ps4-state").textContent=t;$("pillPs4").classList.toggle("on",!!on);$("pillPs4").classList.toggle("off",!on)}
+function bridgeDown(){bridgeOnline=false;confirmed={luz:false,ps4:false};updateCount();$("sw-luz").setAttribute("aria-checked","false");setLuzState(false);$("sw-ps4").setAttribute("aria-checked","false");setPs4State("Sin conexión",false);$("ps4-chip").textContent="Sin conexión";setLuzStatus('Puente sin conexión. Abre <a href="'+bridgeBase()+'" target="_blank" rel="noopener">'+bridgeBase()+'</a> una vez en el navegador y acepta el certificado, luego vuelve aquí.',"warn");setPs4Status("Puente sin conexión","warn")}
+var followMode=false;var resumeFollow=false;
+function updateGlow(){var g=$("glow");if(!g)return;var on=$("sw-luz").getAttribute("aria-checked")==="true";var c=followMode?"#1db954":"rgb("+luzRGB.r+","+luzRGB.g+","+luzRGB.b+")";g.style.setProperty("--glowc",c);var b=parseInt($("luz-range").value,10);g.style.opacity=on?(0.15+b/100*0.45):0}
+function setLuzState(on){var el=$("luz-state");el.textContent=on?("Encendido · "+$("luz-range").value+"%"+(followMode?" · SIGUE A SPOTIFY":"")):"Apagado";$("pillLuces").classList.toggle("on",on);$("pillLuces").classList.toggle("off",!on);updateGlow()}
+function applyLuz(on){confirmed.luz=on;$("sw-luz").setAttribute("aria-checked",on?"true":"false");setLuzState(on);setLuzStatus(on?"Tira LED encendida · vía ESP32":"Tira LED apagada","ok")}
+function pollBridge(){bFetch("/hub-status").then(function(r){if(!r.ok)throw new Error("st");return r.json()}).then(function(s){bridgeOnline=true;followMode=(s.mode==="spotify");setSheetBridge("Puente conectado: "+bridgeBase());var luzOn=(typeof s.stripOn==="boolean")?s.stripOn:null;return bFetch("/ps4/status").then(function(r){return r.json().catch(function(){return{}})}).catch(function(){return{}}).then(function(ps){if(typeof ps.on==="boolean"){confirmed.ps4=ps.on;setPs4State(ps.on?"Encendido":"Apagado",ps.on);$("ps4-chip").textContent=ps.on?"Encendido · PS4":"Apagado";setPs4Status(ps.on?"PS4 confirmado por el puente":"PS4 apagado","ok")}if(luzOn===null){return bFetch("/status").then(function(r){return r.json()}).then(function(st){applyLuz(!!st.lastColor);updateCount()}).catch(function(){applyLuz(confirmed.luz);updateCount()})}applyLuz(luzOn);updateCount()})}).catch(function(){bridgeDown()})}
 pollBridge();setInterval(pollBridge,10000);
-function sendLuz(on,brillo){var body={on:on,r:luzRGB.r,g:luzRGB.g,b:luzRGB.b,brillo:brillo};var p=bPost("/luz",body);return p.then(function(){confirmed.luz=on;$("sw-luz").setAttribute("aria-checked",on?"true":"false");setLuzStatus(on?"Tira LED encendida":"Tira LED apagada","ok");updateCount()}).catch(function(e){bridgeDown();toast("Puente sin conexión: las luces no cambiaron")})}
-$("sw-luz").onclick=function(){var on=this.getAttribute("aria-checked")!=="true";sendLuz(on,parseInt($("luz-range").value,10))};
+function sendLuz(on,brillo){if(!on){resumeFollow=followMode;followMode=false}else if(resumeFollow){return bPost("/off",{}).then(function(){followMode=true;resumeFollow=false;confirmed.luz=true;$("sw-luz").setAttribute("aria-checked","true");setLuzState(true);setLuzStatus("Automático: siguiendo a Spotify","ok");updateCount()}).catch(function(e){bridgeDown();toast("Puente sin conexión: las luces no cambiaron")})}var body={on:on,r:luzRGB.r,g:luzRGB.g,b:luzRGB.b,brillo:brillo};var p=bPost("/luz",body);return p.then(function(){confirmed.luz=on;$("sw-luz").setAttribute("aria-checked",on?"true":"false");setLuzState(on);setLuzStatus(on?"Tira LED encendida":"Tira LED apagada","ok");updateCount()}).catch(function(e){bridgeDown();toast("Puente sin conexión: las luces no cambiaron")})}
+$("sw-luz").onclick=function(e){if(e)e.stopPropagation();var on=this.getAttribute("aria-checked")!=="true";sendLuz(on,parseInt($("luz-range").value,10))};
 $("luz-range").addEventListener("input",function(){$("luz-pct").textContent=this.value+"%"});
-$("luz-range").addEventListener("change",function(){if($("sw-luz").getAttribute("aria-checked")==="true")sendLuz(true,parseInt(this.value,10))});
+$("luz-range").addEventListener("change",function(){if(followMode){toast("El brillo no aplica mientras sigue a Spotify; usa un color manual");return}if($("sw-luz").getAttribute("aria-checked")==="true")sendLuz(true,parseInt(this.value,10))});
 var PRESETS={calida:{r:255,g:180,b:100,b:75},lectura:{r:255,g:240,b:220,b:100},noche:{r:255,g:120,b:40,b:15}};
-document.querySelectorAll("[data-preset]").forEach(function(btn){btn.onclick=function(){var p=PRESETS[btn.getAttribute("data-preset")];luzRGB={r:p.r,g:p.g,b:p.b};$("luz-range").value=p.b;$("luz-pct").textContent=p.b+"%";sendLuz(true,p.b)}});
+document.querySelectorAll("[data-preset]").forEach(function(btn){btn.onclick=function(){var p=PRESETS[btn.getAttribute("data-preset")];followMode=false;resumeFollow=false;luzRGB={r:p.r,g:p.g,b:p.b};$("luz-range").value=p.b;$("luz-pct").textContent=p.b+"%";sendLuz(true,p.b)}});
+$("btn-auto").onclick=function(){bPost("/off",{}).then(function(){followMode=true;resumeFollow=false;setLuzState(confirmed.luz);toast("Luces en automático: siguen a Spotify");setLuzStatus("Automático: siguiendo a Spotify","ok");setTimeout(pollBridge,700)}).catch(function(){bridgeDown();toast("Puente sin conexión")})};
 /* PS4 */
 function psFail(e){if(e&&e.status===400){$("ps4-chip").textContent="No disponible";setPs4Status(e.message||"Apagar el PS4 necesita emparejar ps4-waker primero","warn");toast("PS4: "+(e.message||"no disponible"));return}if(isNotConfigured(e)){$("ps4-chip").textContent="Falta configurar";setPs4Status("Falta configurar: agrega la MAC/IP del PS4 en el puente","warn");toast("PS4: falta configurar en el puente")}else{bridgeDown();toast("Puente sin conexión: el PS4 no cambió")}}
-$("sw-ps4").onclick=function(){var on=this.getAttribute("aria-checked")!=="true";if(!on){bPost("/ps4/off",{}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");$("ps4-chip").textContent="Apagado";updateCount()}).catch(psFail);return}bPost("/ps4/on",{}).then(function(){confirmed.ps4=true;$("sw-ps4").setAttribute("aria-checked","true");$("ps4-chip").textContent="Encendido · PS4";updateCount()}).catch(psFail)};
-$("ps4-off").onclick=function(){bPost("/ps4/off",{}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");$("ps4-chip").textContent="Apagado";updateCount()}).catch(psFail)};
+$("sw-ps4").onclick=function(e){if(e)e.stopPropagation();var on=this.getAttribute("aria-checked")!=="true";if(!on){bPost("/ps4/off",{}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");setPs4State("Apagado",false);$("ps4-chip").textContent="Apagado";updateCount()}).catch(psFail);return}bPost("/ps4/on",{}).then(function(){confirmed.ps4=true;$("sw-ps4").setAttribute("aria-checked","true");setPs4State("Encendido",true);$("ps4-chip").textContent="Encendido · PS4";updateCount()}).catch(psFail)};
+$("ps4-off").onclick=function(){bPost("/ps4/off",{}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");setPs4State("Apagado",false);$("ps4-chip").textContent="Apagado";updateCount()}).catch(psFail)};
 $("ps4-suspend").onclick=function(){bPost("/ps4/suspend",{}).then(function(){$("ps4-chip").textContent="En reposo";setPs4Status("PS4 en reposo","ok")}).catch(psFail)};
 /* Modo Relax */
-$("btn-relax").onclick=function(){if(!bridgeOnline){$("relax-status").textContent="Modo Relax no aplicado: el puente no está disponible.";$("relax-status").className="status-line warn";toast("Modo Relax cancelado: sin puente");return}luzRGB={r:255,g:180,b:100};$("luz-range").value=15;$("luz-pct").textContent="15%";bPost("/luz",{on:true,r:255,g:180,b:100,brillo:15}).then(function(){confirmed.luz=true;$("sw-luz").setAttribute("aria-checked","true");updateCount()}).then(function(){$("relax-status").textContent="Modo Relax activo: luces cálidas al 15% y la música sigue sonando.";$("relax-status").className="status-line ok";setTimeout(poll,700)}).catch(function(e){$("relax-status").textContent="Modo Relax no se completó: revisa el puente.";$("relax-status").className="status-line warn"})};
+var relaxOn=false;
+function setRelaxUI(on){relaxOn=on;document.body.classList.toggle("relax",on);$("pillRelax").classList.toggle("on",on);$("pillRelax").classList.toggle("off",!on);$("swRelax").setAttribute("aria-checked",on?"true":"false");$("relax-state").textContent=on?"Encendido":"Apagado"}
+$("pillRelax").onclick=function(){if(relaxOn){setRelaxUI(false);$("relax-status").textContent="Modo Relax apagado.";$("relax-status").className="status-line mut";return}if(!bridgeOnline){$("relax-status").textContent="Modo Relax no aplicado: el puente no está disponible.";$("relax-status").className="status-line warn";toast("Modo Relax cancelado: sin puente");return}followMode=false;resumeFollow=false;luzRGB={r:255,g:180,b:100};$("luz-range").value=15;$("luz-pct").textContent="15%";bPost("/luz",{on:true,r:255,g:180,b:100,brillo:15}).then(function(){confirmed.luz=true;$("sw-luz").setAttribute("aria-checked","true");setLuzState(true);updateCount()}).then(function(){setRelaxUI(true);$("relax-status").textContent="Modo Relax activo: luces cálidas al 15% y la música sigue sonando.";$("relax-status").className="status-line ok";setTimeout(poll,700)}).catch(function(e){$("relax-status").textContent="Modo Relax no se completó: revisa el puente.";$("relax-status").className="status-line warn"})};
+$("vol-range").addEventListener("change",function(){api("/me/player/volume?volume_percent="+this.value,"PUT").catch(function(){})});
+function hexToRgb(h){h=h.replace("#","");return{r:parseInt(h.substr(0,2),16),g:parseInt(h.substr(2,2),16),b:parseInt(h.substr(4,2),16)}}
+function setLuzColor(hex){var c=hexToRgb(hex);followMode=false;resumeFollow=false;luzRGB=c;document.querySelectorAll(".swatch").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-c").toLowerCase()===hex.toLowerCase())});sendLuz(true,parseInt($("luz-range").value,10))}
+document.querySelectorAll(".swatch").forEach(function(b){b.onclick=function(){var c=b.getAttribute("data-c");$("luz-color").value=c;setLuzColor(c)}});
+$("luz-color").addEventListener("input",function(){setLuzColor(this.value)});
+function closeMenus(){document.querySelectorAll(".menu.open").forEach(function(m){m.classList.remove("open")})}
+$("pillLuces").onclick=function(){var m=$("menuLuces"),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
+$("pillPs4").onclick=function(){var m=$("menuPs4"),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
+document.addEventListener("click",function(e){if(!e.target.closest(".pills"))closeMenus()});
 $("btn-gear").onclick=function(){$("sheet-client").value=getClientId();$("sheet-bridge").value=bridgeBase();setSheetBridge(bridgeOnline?"Puente conectado: "+bridgeBase():"Puente sin conexión: "+bridgeBase());$("sheet").classList.add("open")};
-$("btn-panel").onclick=function(){document.body.classList.toggle("panel-open")};
-function setSpView(v){$("sp-player").dataset.view=v;$("btn-view-cover").classList.toggle("active",v==="cover");$("btn-view-lyrics").classList.toggle("active",v==="lyrics");try{store.setItem("hub_sp_view",v)}catch(e){}}
+function setSpView(v){$("sp-player").dataset.view=v;$("right").classList.toggle("showcover",v==="cover");$("btn-view-cover").classList.toggle("on",v==="cover");$("btn-view-lyrics").classList.toggle("on",v==="lyrics");try{store.setItem("hub_sp_view",v)}catch(e){}}
 $("btn-view-cover").onclick=function(){setSpView("cover")};
 $("btn-view-lyrics").onclick=function(){setSpView("lyrics")};
 try{var _sv=store.getItem("hub_sp_view");if(_sv==="lyrics"||_sv==="cover")setSpView(_sv)}catch(e){}
-$("btn-close-panel").onclick=function(){document.body.classList.remove("panel-open")};
-$("panel-bg").onclick=function(){document.body.classList.remove("panel-open")};
-$("btn-gear2").onclick=$("btn-gear").onclick;
 $("btn-fullscreen").onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){toast("La tablet no dejó poner pantalla completa")});$("sheet").classList.remove("open")}};
 $("sheet-bg").onclick=$("btn-sheet-close").onclick=function(){$("sheet").classList.remove("open")};
 $("btn-sheet-save").onclick=function(){var v=$("sheet-client").value.trim();if(v&&!/^[0-9a-fA-F]{32}$/.test(v)){toast("Client ID no válido");return}if(v)store.setItem(LS.clientId,v);var b=$("sheet-bridge").value.trim();if(b)store.setItem(LS.bridge,b);$("sheet").classList.remove("open");showSpState();prepareLogin();pollBridge();toast("Ajustes guardados")};
