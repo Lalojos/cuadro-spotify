@@ -27,12 +27,13 @@ button{font:inherit;cursor:pointer;color:inherit}button,[role="button"]{min-heig
 .w-upd{font-size:11px;color:var(--faint);margin-top:0;flex-basis:100%;text-align:right}
 /* Spotify */
 .sp-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}.sp-logo{width:22px;height:22px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:13px}.sp-head b{letter-spacing:.08em;font-size:13px;color:#c8c8c2}
-.sp-main{display:flex;gap:12px;align-items:center}
+.sp-main{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #album-art{width:76px;height:76px;border-radius:10px;object-fit:cover;background:#222;flex:0 0 auto}
+#album-art:not([src]){visibility:hidden}
 .sp-meta{flex:1;min-width:0}.sp-meta h2{margin:0;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-meta p{margin:3px 0 0;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-controls{display:flex;align-items:center;gap:2px;flex:0 0 auto}
-.ctrl{width:38px;height:38px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;font-size:16px}.ctrl:active{background:#262626}.ctrl.on{color:var(--green)}
-.ctrl.main{width:42px;height:42px;font-size:18px}
+.sp-controls{display:flex;align-items:center;gap:6px;flex:1 1 100%;justify-content:center;margin-top:4px}
+.ctrl{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:flex;align-items:center;justify-content:center;font-size:18px}.ctrl:active{background:#262626}.ctrl.on{color:var(--green)}
+.ctrl.main{width:48px;height:48px;font-size:20px}
 .progress{height:5px;background:#2c2c2c;border-radius:99px;margin-top:16px;overflow:hidden;cursor:pointer}.progress i{display:block;height:100%;background:#e8e8e3;width:0%}
 .times{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
 .paused{display:none;background:#eee;color:#111;font-size:10px;font-weight:800;letter-spacing:.12em;padding:3px 9px;border-radius:99px}.paused.show{display:inline-block}
@@ -89,14 +90,14 @@ input[type=range]{flex:1;accent-color:var(--gold);height:36px}input[type=range].
 
       <div id="sp-player">
         <div class="sp-main">
-          <img id="album-art" alt="Portada del álbum"/>
+          <img id="album-art" alt=""/>
           <div class="sp-meta"><h2 id="track-name">Nada sonando</h2><p id="track-artist">Pon música en Spotify</p><p id="track-album" style="font-size:13px"></p></div>
           <div class="sp-controls">
-            <button class="ctrl" id="btn-shuffle" aria-label="Aleatorio" title="Aleatorio">🔀</button>
+            <button class="ctrl" id="btn-shuffle" aria-label="Aleatorio" title="Aleatorio">⇄</button>
             <button class="ctrl" id="btn-prev" aria-label="Anterior">⏮</button>
             <button class="ctrl main" id="btn-play" aria-label="Reproducir o pausar">▶</button>
             <button class="ctrl" id="btn-next" aria-label="Siguiente">⏭</button>
-            <button class="ctrl" id="btn-repeat" aria-label="Repetir" title="Repetir">🔁</button>
+            <button class="ctrl" id="btn-repeat" aria-label="Repetir" title="Repetir">↻</button>
           </div>
         </div>
         <div class="progress" id="progress-bar"><i id="progress-fill"></i></div>
@@ -118,24 +119,17 @@ input[type=range]{flex:1;accent-color:var(--gold);height:36px}input[type=range].
       <div class="status-line mut" id="luz-status">Comprobando puente…</div>
     </section>
 
-    <section class="card" id="card-tv">
-      <div class="dev-head"><div class="dev-icon grey">🖥</div><div><small>TELEVISIÓN</small><h2>TV</h2></div><button class="switch" id="sw-tv" role="switch" aria-checked="false" aria-label="Encender TV"></button></div>
-      <div class="slider-row"><span>🔊</span><b id="tv-vol-label">24</b><button class="chip-btn" id="tv-vol-minus" style="flex:0 0 44px;padding:6px">−</button><input type="range" id="tv-range" min="0" max="100" value="24" aria-label="Volumen TV"/><button class="chip-btn" id="tv-vol-plus" style="flex:0 0 44px;padding:6px">+</button></div>
-      <div class="btn-row"><button class="chip-btn" data-tvapp="netflix">Netflix</button><button class="chip-btn" data-tvapp="hdmi1">⎆ HDMI 1</button><button class="chip-btn" data-tvapp="youtube">YouTube</button></div>
-      <div class="status-line mut" id="tv-status">Esperando al puente…</div>
-    </section>
-
     <section class="card" id="card-ps4" style="border-color:#1d3347;background:linear-gradient(180deg,#121a22,#161616)">
       <div class="dev-head"><div class="dev-icon blue">🎮</div><div><small>PLAYSTATION 4</small><h2>PS4</h2></div><button class="switch blue" id="sw-ps4" role="switch" aria-checked="false" aria-label="Encender PS4"></button></div>
       <div><span class="state-chip" id="ps4-chip">Estado desconocido</span></div>
-      <div class="btn-row"><button class="chip-btn" id="ps4-off">Apagar</button><button class="chip-btn" id="ps4-suspend">Suspender</button><button class="chip-btn" id="ps4-inputs">Entradas</button></div>
+      <div class="btn-row" style="grid-template-columns:1fr 1fr"><button class="chip-btn" id="ps4-off">Apagar</button><button class="chip-btn" id="ps4-suspend">Suspender</button></div>
       <div class="status-line mut" id="ps4-status">Esperando al puente…</div>
     </section>
 
     <div class="mini-grid">
-      <button class="mini-card" id="btn-cine"><b>🎬 Modo Cine</b><span>Luces 15% · TV en HDMI 1 · pausa Spotify</span></button>
+      <button class="mini-card" id="btn-relax"><b>🌙 Modo Relax</b><span>Luces cálidas 15% · música sonando</span></button>
     </div>
-    <div class="status-line mut" id="cine-status"></div>
+    <div class="status-line mut" id="relax-status"></div>
   </div>
 </div>
 
@@ -198,7 +192,7 @@ function parseLRC(t){var out=[],re=/\[(\d+):(\d{2}(?:\.\d+)?)\]/g;String(t||"").
 function loadLyrics(meta){if(lyricsCache[meta.id]){lyricsLines=lyricsCache[meta.id];return}lyricsLines=null;$("lyr-cur").textContent="Buscando letra…";$("lyr-next").textContent="";var q=new URLSearchParams({track_name:meta.name,artist_name:meta.artist,album_name:meta.album||"",duration:String(meta.dur)});fetch("https://lrclib.net/api/get?"+q).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.syncedLyrics){lyricsLines=parseLRC(d.syncedLyrics);lyricsCache[meta.id]=lyricsLines;$("lyr-src").textContent="Letra sincronizada · LRCLIB"}else if(d&&d.plainLyrics){$("lyr-cur").textContent=d.plainLyrics.split("\n")[0]||"—";$("lyr-src").textContent="Letra · LRCLIB"}else{$("lyr-cur").textContent="Sin letra disponible";$("lyr-src").textContent=""}}).catch(function(){$("lyr-cur").textContent="Sin letra por ahora"})}
 function updateLyr(){if(!lyricsLines||!current)return;var p=posMs(),idx=-1;for(var i=0;i<lyricsLines.length;i++){if(lyricsLines[i].time<=p)idx=i;else break}if(idx===activeLyr)return;activeLyr=idx;if(idx>=0){$("lyr-cur").textContent=lyricsLines[idx].text||"···";$("lyr-next").textContent=lyricsLines[idx+1]?lyricsLines[idx+1].text+"…":""}}
 function api(path,method){return getToken().then(function(t){return fetch("https://api.spotify.com/v1"+path,{method:method||"GET",headers:{"Authorization":"Bearer "+t}})})}
-function renderTrack(d){var it=d&&d.item;if(!it){current=null;$("track-name").textContent="Nada sonando";$("track-artist").textContent="Pon música en Spotify";$("paused-badge").classList.remove("show");return}var isNew=!current||current.id!==it.id;if(isNew){var img=(it.album&&it.album.images&&it.album.images[0])?it.album.images[0].url:"";if(img)$("album-art").src=img;$("track-name").textContent=it.name;$("track-artist").textContent=(it.artists||[]).map(function(a){return a.name}).join(", ");$("track-album").textContent=it.album?it.album.name:"";activeLyr=-1;loadLyrics({id:it.id,name:it.name,artist:it.artists&&it.artists[0]?it.artists[0].name:"",album:it.album?it.album.name:"",dur:Math.round((it.duration_ms||0)/1000)})}current={id:it.id,progress:d.progress_ms||0,at:Date.now(),duration:it.duration_ms||0,playing:!!d.is_playing};$("btn-play").textContent=d.is_playing?"⏸":"▶";$("paused-badge").classList.toggle("show",!d.is_playing);if(d.shuffle_state!==undefined)$("btn-shuffle").classList.toggle("on",!!d.shuffle_state);if(d.repeat_state)$("btn-repeat").classList.toggle("on",d.repeat_state!=="off");renderProgress()}
+function renderTrack(d){var it=d&&d.item;if(!it){current=null;$("album-art").removeAttribute("src");$("track-name").textContent="Nada sonando";$("track-artist").textContent="Pon música en Spotify";$("paused-badge").classList.remove("show");return}var isNew=!current||current.id!==it.id;if(isNew){var img=(it.album&&it.album.images&&it.album.images[0])?it.album.images[0].url:"";if(img)$("album-art").src=img;$("track-name").textContent=it.name;$("track-artist").textContent=(it.artists||[]).map(function(a){return a.name}).join(", ");$("track-album").textContent=it.album?it.album.name:"";activeLyr=-1;loadLyrics({id:it.id,name:it.name,artist:it.artists&&it.artists[0]?it.artists[0].name:"",album:it.album?it.album.name:"",dur:Math.round((it.duration_ms||0)/1000)})}current={id:it.id,progress:d.progress_ms||0,at:Date.now(),duration:it.duration_ms||0,playing:!!d.is_playing};$("btn-play").textContent=d.is_playing?"⏸":"▶";$("paused-badge").classList.toggle("show",!d.is_playing);if(d.shuffle_state!==undefined)$("btn-shuffle").classList.toggle("on",!!d.shuffle_state);if(d.repeat_state)$("btn-repeat").classList.toggle("on",d.repeat_state!=="off");renderProgress()}
 var polling=false;
 function poll(){if(polling||!store.getItem(LS.refresh))return;polling=true;getToken().then(function(t){return fetch("https://api.spotify.com/v1/me/player",{headers:{"Authorization":"Bearer "+t}})}).then(function(r){if(r.status===204){current=null;setConn("ok");polling=false;return null}if(!r.ok)throw new Error("sp"+r.status);return r.json()}).then(function(d){polling=false;if(d){setConn("ok");renderTrack(d)}}).catch(function(e){polling=false;if(e&&e.isAuth){setConn("bad")}else setConn("warn")})}
 setInterval(poll,30000); // cada 30 s, no 5 s: con 5 s se quemaba la cuota de Spotify (QUOTA_EXCEEDED)
@@ -210,18 +204,17 @@ $("btn-repeat").onclick=function(){var states=["off","context","track"],cur=$("b
 $("progress-bar").onclick=function(e){if(!current||!current.duration)return;var r=this.getBoundingClientRect(),pct=(e.clientX-r.left)/r.width;getToken().then(function(t){return fetch("https://api.spotify.com/v1/me/player/seek?position_ms="+Math.floor(pct*current.duration),{method:"PUT",headers:{"Authorization":"Bearer "+t}})}).then(function(){setTimeout(poll,500)})};
 /* ---------- Puente local ---------- */
 function bridgeBase(){return (store.getItem(LS.bridge)||"https://192.168.100.2").replace(/\/+$/,"")}
-var bridgeOnline=false,confirmed={luz:false,tv:false,ps4:false},luzRGB={r:255,g:180,b:100};
+var bridgeOnline=false,confirmed={luz:false,ps4:false},luzRGB={r:255,g:180,b:100};
 function setSheetBridge(t){var el=$("sheet-bridge-status");if(el)el.textContent=t;var lk=$("sheet-bridge-link");if(lk)lk.href=bridgeBase()+"/"}
-function updateCount(){var n=(confirmed.luz?1:0)+(confirmed.tv?1:0)+(confirmed.ps4?1:0);$("active-count").textContent=n+(n===1?" dispositivo activo":" dispositivos activos")}
+function updateCount(){var n=(confirmed.luz?1:0)+(confirmed.ps4?1:0);$("active-count").textContent=n+(n===1?" dispositivo activo":" dispositivos activos")}
 function bFetch(path,opts){var c=new AbortController();var to=setTimeout(function(){c.abort()},4500);opts=opts||{};opts.signal=c.signal;return fetch(bridgeBase()+path,opts).then(function(r){clearTimeout(to);return r}).catch(function(e){clearTimeout(to);throw e})}
 function bPost(path,body){return bFetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||j.message||("HTTP "+r.status));e.data=j;e.status=r.status;throw e}return j})})}
 function isNotConfigured(e){var s=String((e&&e.message)||"").toLowerCase();return s.indexOf("configur")>=0||s.indexOf("not configured")>=0||(e&&e.status===501)}
 function setLuzStatus(html,cls){$("luz-status").className="status-line "+(cls||"mut");$("luz-status").innerHTML=html;setSheetBridge(String(html).replace(/<[^>]+>/g,""))}
-function setTvStatus(t,cls){$("tv-status").className="status-line "+(cls||"mut");$("tv-status").textContent=t;setSheetBridge(t)}
 function setPs4Status(t,cls){$("ps4-status").className="status-line "+(cls||"mut");$("ps4-status").textContent=t;setSheetBridge(t)}
-function bridgeDown(){bridgeOnline=false;confirmed={luz:false,tv:false,ps4:false};updateCount();$("sw-luz").setAttribute("aria-checked","false");$("sw-tv").setAttribute("aria-checked","false");$("sw-ps4").setAttribute("aria-checked","false");$("ps4-chip").textContent="Sin conexión";setLuzStatus('Puente sin conexión. Abre <a href="'+bridgeBase()+'" target="_blank" rel="noopener">'+bridgeBase()+'</a> una vez en el navegador y acepta el certificado, luego vuelve aquí.',"warn");setTvStatus("Puente sin conexión","warn");setPs4Status("Puente sin conexión","warn")}
+function bridgeDown(){bridgeOnline=false;confirmed={luz:false,ps4:false};updateCount();$("sw-luz").setAttribute("aria-checked","false");$("sw-ps4").setAttribute("aria-checked","false");$("ps4-chip").textContent="Sin conexión";setLuzStatus('Puente sin conexión. Abre <a href="'+bridgeBase()+'" target="_blank" rel="noopener">'+bridgeBase()+'</a> una vez en el navegador y acepta el certificado, luego vuelve aquí.',"warn");setPs4Status("Puente sin conexión","warn")}
 function applyLuz(on){confirmed.luz=on;$("sw-luz").setAttribute("aria-checked",on?"true":"false");setLuzStatus(on?"Tira LED encendida · vía ESP32":"Tira LED apagada","ok")}
-function pollBridge(){bFetch("/hub-status").then(function(r){if(!r.ok)throw new Error("st");return r.json()}).then(function(s){bridgeOnline=true;setSheetBridge("Puente conectado: "+bridgeBase());var luzOn=(typeof s.stripOn==="boolean")?s.stripOn:null;return bFetch("/ps4/status").then(function(r){return r.json().catch(function(){return{}})}).catch(function(){return{}}).then(function(ps){if(typeof ps.on==="boolean"){confirmed.ps4=ps.on;$("ps4-chip").textContent=ps.on?"Encendido · PS4":"Apagado";setPs4Status(ps.on?"PS4 confirmado por el puente":"PS4 apagado","ok")}setTvStatus("TV: el puente no reporta su estado","mut");if(luzOn===null){return bFetch("/status").then(function(r){return r.json()}).then(function(st){applyLuz(!!st.lastColor);updateCount()}).catch(function(){applyLuz(confirmed.luz);updateCount()})}applyLuz(luzOn);updateCount()})}).catch(function(){bridgeDown()})}
+function pollBridge(){bFetch("/hub-status").then(function(r){if(!r.ok)throw new Error("st");return r.json()}).then(function(s){bridgeOnline=true;setSheetBridge("Puente conectado: "+bridgeBase());var luzOn=(typeof s.stripOn==="boolean")?s.stripOn:null;return bFetch("/ps4/status").then(function(r){return r.json().catch(function(){return{}})}).catch(function(){return{}}).then(function(ps){if(typeof ps.on==="boolean"){confirmed.ps4=ps.on;$("ps4-chip").textContent=ps.on?"Encendido · PS4":"Apagado";setPs4Status(ps.on?"PS4 confirmado por el puente":"PS4 apagado","ok")}if(luzOn===null){return bFetch("/status").then(function(r){return r.json()}).then(function(st){applyLuz(!!st.lastColor);updateCount()}).catch(function(){applyLuz(confirmed.luz);updateCount()})}applyLuz(luzOn);updateCount()})}).catch(function(){bridgeDown()})}
 pollBridge();setInterval(pollBridge,10000);
 function sendLuz(on,brillo){var body={on:on,r:luzRGB.r,g:luzRGB.g,b:luzRGB.b,brillo:brillo};var p=bPost("/luz",body);return p.then(function(){confirmed.luz=on;$("sw-luz").setAttribute("aria-checked",on?"true":"false");setLuzStatus(on?"Tira LED encendida":"Tira LED apagada","ok");updateCount()}).catch(function(e){bridgeDown();toast("Puente sin conexión: las luces no cambiaron")})}
 $("sw-luz").onclick=function(){var on=this.getAttribute("aria-checked")!=="true";sendLuz(on,parseInt($("luz-range").value,10))};
@@ -229,22 +222,13 @@ $("luz-range").addEventListener("input",function(){$("luz-pct").textContent=this
 $("luz-range").addEventListener("change",function(){if($("sw-luz").getAttribute("aria-checked")==="true")sendLuz(true,parseInt(this.value,10))});
 var PRESETS={calida:{r:255,g:180,b:100,b:75},lectura:{r:255,g:240,b:220,b:100},noche:{r:255,g:120,b:40,b:15}};
 document.querySelectorAll("[data-preset]").forEach(function(btn){btn.onclick=function(){var p=PRESETS[btn.getAttribute("data-preset")];luzRGB={r:p.r,g:p.g,b:p.b};$("luz-range").value=p.b;$("luz-pct").textContent=p.b+"%";sendLuz(true,p.b)}});
-/* TV */
-function tvFail(e){if(e&&e.status===400){setTvStatus(e.message||"La TV necesita el puente de la laptop (adb)","warn");toast("TV: "+(e.message||"no disponible"));return}if(isNotConfigured(e)){setTvStatus("Falta configurar: agrega la IP de la TV en el puente","warn");toast("TV: falta configurar en el puente")}else{bridgeDown();toast("Puente sin conexión: la TV no cambió")}}
-$("sw-tv").onclick=function(){var on=this.getAttribute("aria-checked")!=="true";bPost("/tv/power",{on:on}).then(function(){confirmed.tv=on;$("sw-tv").setAttribute("aria-checked",on?"true":"false");setTvStatus(on?"TV encendida":"TV apagada","ok");updateCount()}).catch(tvFail)};
-function sendVol(){var v=parseInt($("tv-range").value,10);$("tv-vol-label").textContent=v;bPost("/tv/volume",{volume:v}).catch(tvFail)}
-$("tv-range").addEventListener("input",function(){$("tv-vol-label").textContent=this.value});$("tv-range").addEventListener("change",sendVol);
-$("tv-vol-minus").onclick=function(){var r=$("tv-range");r.value=Math.max(0,+r.value-1);sendVol()};$("tv-vol-plus").onclick=function(){var r=$("tv-range");r.value=Math.min(100,+r.value+1);sendVol()};
-document.querySelectorAll("[data-tvapp]").forEach(function(b){b.onclick=function(){bPost("/tv/app",{app:b.getAttribute("data-tvapp")}).then(function(){setTvStatus("Entrada/app enviada: "+b.textContent.trim(),"ok")}).catch(tvFail)}});
 /* PS4 */
 function psFail(e){if(e&&e.status===400){$("ps4-chip").textContent="No disponible";setPs4Status(e.message||"Apagar el PS4 necesita emparejar ps4-waker primero","warn");toast("PS4: "+(e.message||"no disponible"));return}if(isNotConfigured(e)){$("ps4-chip").textContent="Falta configurar";setPs4Status("Falta configurar: agrega la MAC/IP del PS4 en el puente","warn");toast("PS4: falta configurar en el puente")}else{bridgeDown();toast("Puente sin conexión: el PS4 no cambió")}}
 $("sw-ps4").onclick=function(){var on=this.getAttribute("aria-checked")!=="true";if(!on){bPost("/ps4/off",{}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");$("ps4-chip").textContent="Apagado";updateCount()}).catch(psFail);return}bPost("/ps4/on",{}).then(function(){confirmed.ps4=true;$("sw-ps4").setAttribute("aria-checked","true");$("ps4-chip").textContent="Encendido · PS4";updateCount()}).catch(psFail)};
 $("ps4-off").onclick=function(){bPost("/ps4/off",{}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");$("ps4-chip").textContent="Apagado";updateCount()}).catch(psFail)};
 $("ps4-suspend").onclick=function(){bPost("/ps4/suspend",{}).then(function(){$("ps4-chip").textContent="En reposo";setPs4Status("PS4 en reposo","ok")}).catch(psFail)};
-$("ps4-inputs").onclick=function(){bPost("/tv/app",{app:"hdmi1"}).then(function(){setPs4Status("TV cambiada a HDMI 1","ok")}).catch(tvFail)};
-/* Modo Cine */
-$("btn-cine").onclick=function(){if(!bridgeOnline){$("cine-status").textContent="Modo Cine no aplicado: el puente no está disponible.";$("cine-status").className="status-line warn";toast("Modo Cine cancelado: sin puente");return}luzRGB={r:255,g:180,b:100};$("luz-range").value=15;$("luz-pct").textContent="15%";var tvOk=true;bPost("/luz",{on:true,r:255,g:180,b:100,brillo:15}).then(function(){return bPost("/tv/power",{on:true}).catch(function(e){tvOk=false})}).then(function(){return bPost("/tv/app",{app:"hdmi1"}).catch(function(e){tvOk=false})}).then(function(){confirmed.luz=true;$("sw-luz").setAttribute("aria-checked","true");if(tvOk){confirmed.tv=true;$("sw-tv").setAttribute("aria-checked","true")}updateCount();return api("/me/player/pause","PUT").catch(function(){})}).then(function(){$("cine-status").textContent=tvOk?"Modo Cine activo: luces cálidas al 15%, TV en HDMI 1 y Spotify en pausa.":"Modo Cine a medias: luces cálidas al 15% y Spotify en pausa; la TV no respondió (necesita el puente de la laptop).";$("cine-status").className="status-line "+(tvOk?"ok":"warn");setTimeout(poll,700)}).catch(function(e){$("cine-status").textContent="Modo Cine no se completó: revisa el puente.";$("cine-status").className="status-line warn"})};
-/* Ajustes */
+/* Modo Relax */
+$("btn-relax").onclick=function(){if(!bridgeOnline){$("relax-status").textContent="Modo Relax no aplicado: el puente no está disponible.";$("relax-status").className="status-line warn";toast("Modo Relax cancelado: sin puente");return}luzRGB={r:255,g:180,b:100};$("luz-range").value=15;$("luz-pct").textContent="15%";bPost("/luz",{on:true,r:255,g:180,b:100,brillo:15}).then(function(){confirmed.luz=true;$("sw-luz").setAttribute("aria-checked","true");updateCount()}).then(function(){$("relax-status").textContent="Modo Relax activo: luces cálidas al 15% y la música sigue sonando.";$("relax-status").className="status-line ok";setTimeout(poll,700)}).catch(function(e){$("relax-status").textContent="Modo Relax no se completó: revisa el puente.";$("relax-status").className="status-line warn"})};
 $("btn-gear").onclick=function(){$("sheet-client").value=getClientId();$("sheet-bridge").value=bridgeBase();setSheetBridge(bridgeOnline?"Puente conectado: "+bridgeBase():"Puente sin conexión: "+bridgeBase());$("sheet").classList.add("open")};
 $("btn-fullscreen").onclick=function(){if(document.fullscreenElement){document.exitFullscreen()}else if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){toast("La tablet no dejó poner pantalla completa")});$("sheet").classList.remove("open")}};
 $("sheet-bg").onclick=$("btn-sheet-close").onclick=function(){$("sheet").classList.remove("open")};
