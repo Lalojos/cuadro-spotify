@@ -301,8 +301,8 @@ function bridgeBase(){return (store.getItem(LS.bridge)||"https://192.168.100.2")
 var bridgeOnline=false,confirmed={luz:false,ps4:false},luzRGB={r:255,g:180,b:100};
 function setSheetBridge(t){var el=$("sheet-bridge-status");if(el)el.textContent=t;var lk=$("sheet-bridge-link");if(lk)lk.href=bridgeBase()+"/"}
 function updateCount(){var n=(confirmed.luz?1:0)+(confirmed.ps4?1:0);$("active-count").textContent=n+(n===1?" dispositivo activo":" dispositivos activos")}
-function bFetch(path,opts){var c=new AbortController();var to=setTimeout(function(){c.abort()},4500);opts=opts||{};opts.signal=c.signal;return fetch(bridgeBase()+path,opts).then(function(r){clearTimeout(to);return r}).catch(function(e){clearTimeout(to);throw e})}
-function bPost(path,body){return bFetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||j.message||("HTTP "+r.status));e.data=j;e.status=r.status;throw e}return j})})}
+function bFetch(path,opts){var c=new AbortController();var to=setTimeout(function(){c.abort()},10000);opts=opts||{};opts.signal=c.signal;return fetch(bridgeBase()+path,opts).then(function(r){clearTimeout(to);return r}).catch(function(e){clearTimeout(to);throw e})}
+function bPost(path,body){return bFetch(path,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||j.message||("HTTP "+r.status));e.data=j;e.status=r.status;throw e}return j})})}
 function isNotConfigured(e){var s=String((e&&e.message)||"").toLowerCase();return s.indexOf("configur")>=0||s.indexOf("not configured")>=0||(e&&e.status===501)}
 function setLuzStatus(html,cls){$("luz-status").className="status-line "+(cls||"mut");$("luz-status").innerHTML=html;setSheetBridge(String(html).replace(/<[^>]+>/g,""))}
 function setPs4Status(t,cls){$("ps4-status").className="status-line "+(cls||"mut");$("ps4-status").textContent=t;setSheetBridge(t)}
