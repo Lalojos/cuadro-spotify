@@ -84,6 +84,7 @@ input[type=range]{flex:1;accent-color:var(--gold);height:36px}
 .mbtn{width:100%;margin-top:8px;text-align:center}
 .mbtn.follow.on{background:var(--green);color:#000;border-color:var(--green)}
 .mbtn.danger{color:#ff8f8f}
+.menu .pair-row{display:flex;gap:8px;margin-top:10px}.menu .pair-row input{flex:1;min-width:0;background:#0b0b0b;border:1px solid var(--line2);border-radius:10px;color:#fff;padding:10px 12px;font-family:ui-monospace,monospace;font-size:15px;letter-spacing:.2em;text-align:center}.menu .pair-row .mbtn{width:auto;margin-top:0;flex:0 0 auto}
 .menu .note{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.45}
 .color-row{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
 .color-row label{flex:0 0 52px;color:var(--muted);font-size:13px}
@@ -203,6 +204,8 @@ input[type=color]{width:42px;height:34px;border:0;background:none;padding:0;curs
       <button class="mbtn" id="ps4-suspend" type="button">Suspender</button>
       <button class="mbtn danger" id="ps4-off" type="button">Apagar</button>
       <div class="status-line mut" id="ps4-status">Esperando al puente…</div>
+      <div class="pair-row"><input id="ps4-pin" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="PIN 8 dígitos" aria-label="PIN de emparejado del PS4"/><button class="mbtn" id="ps4-pair" type="button">Emparejar</button></div>
+      <p class="note">Solo una vez: en el PS4, Ajustes → Conexión de la app → Añadir dispositivo, y escribe aquí el PIN.</p>
     </div>
 
     <button class="pill luces off" id="pillLuces" type="button">
@@ -326,6 +329,7 @@ function psFail(e){if(e&&e.status===400){$("ps4-chip").textContent="No disponibl
 $("sw-ps4").onclick=function(e){if(e)e.stopPropagation();var on=this.getAttribute("aria-checked")!=="true";if(!on){bPost("/ps4/off",{}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");setPs4State("Apagado",false);$("ps4-chip").textContent="Apagado";updateCount()}).catch(psFail);return}bPost("/ps4/on",{}).then(function(){confirmed.ps4=true;$("sw-ps4").setAttribute("aria-checked","true");setPs4State("Encendido",true);$("ps4-chip").textContent="Encendido · PS4";updateCount()}).catch(psFail)};
 $("ps4-off").onclick=function(){bPost("/ps4/off",{}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");setPs4State("Apagado",false);$("ps4-chip").textContent="Apagado";updateCount()}).catch(psFail)};
 $("ps4-suspend").onclick=function(){bPost("/ps4/suspend",{}).then(function(){$("ps4-chip").textContent="En reposo";setPs4Status("PS4 en reposo","ok")}).catch(psFail)};
+$("ps4-pair").onclick=function(){var pin=($("ps4-pin").value||"").replace(/\D/g,"");if(pin.length!==8){toast("PS4: el PIN son 8 dígitos");return}$("ps4-pin").value="";bPost("/ps4/pair",{pin:pin}).then(function(){confirmed.ps4=false;$("sw-ps4").setAttribute("aria-checked","false");setPs4State("Apagado",false);$("ps4-chip").textContent="En reposo";setPs4Status("PS4 emparejado y en reposo","ok");toast("PS4 emparejado: ya puedes suspender desde el hub");updateCount()}).catch(psFail)};
 /* Modo Relax */
 var relaxOn=false;
 function setRelaxUI(on){relaxOn=on;document.body.classList.toggle("relax",on);$("pillRelax").classList.toggle("on",on);$("pillRelax").classList.toggle("off",!on);$("swRelax").setAttribute("aria-checked",on?"true":"false");$("relax-state").textContent=on?"Encendido":"Apagado"}
